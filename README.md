@@ -1,1 +1,60 @@
 # ResumeForge
+
+Tailor one **master resume** into many **sector-specific versions** (finance, tech, balanced…) with a
+drag-and-drop, grid-based editor, then download a professional, ATS-readable PDF in one click.
+
+> Status: early development (`v0.x`). See [CHANGELOG.md](CHANGELOG.md).
+
+## Planned features (MVP)
+
+- Import an existing resume (PDF, DOCX, PPTX) into a structured master, parsed entirely in the browser.
+- Master + variants: edit once in the master, and every variant updates unless you override it.
+- Grid canvas: drag, reorder, resize and toggle sections, items and bullets.
+- Curated professional themes and sector presets, plus a one-page fit meter.
+- One-click PDF export with real, selectable text.
+- Local-first: data stays in your browser (IndexedDB), with workspace backup and restore.
+
+## Getting started
+
+Requirements: Node.js 24 (see `.nvmrc`).
+
+```bash
+npm install     # also installs git hooks
+npm run dev     # http://localhost:5173
+```
+
+## Scripts
+
+| Script                      | Purpose                                                |
+| --------------------------- | ------------------------------------------------------ |
+| `npm run dev`               | Start the dev server                                   |
+| `npm run build`             | Type-check and build to `dist/`                        |
+| `npm run preview`           | Serve the production build locally                     |
+| `npm run lint`              | Lint with oxlint (warnings fail)                       |
+| `npm run format`            | Format with Prettier                                   |
+| `npm run typecheck`         | TypeScript project check                               |
+| `npm test`                  | Run unit and component tests (Vitest)                  |
+| `npm run test:coverage`     | Tests with coverage report                             |
+| `npm run check:attribution` | Policy check for disallowed attribution text           |
+| `npm run check`             | Everything CI runs on code (lint, format, types, test) |
+
+## Project structure
+
+```
+src/
+  app/        App shell and composition root
+  features/   Feature modules (import, master, canvas, variants, theme, export), each with an index.ts public API
+  shared/     Framework-free utilities and config
+  styles/     Global styles and design tokens
+scripts/      Repository tooling (policy checks)
+docs/adr/     Architecture decision records
+```
+
+## Deployment
+
+Every push to `main` is built and deployed to GitHub Pages by `.github/workflows/deploy.yml`.
+The app is served from `/ResumeForge/`; override it with `VITE_BASE_PATH` (see `.env.example`).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the branching, commit, versioning and pull request rules.
