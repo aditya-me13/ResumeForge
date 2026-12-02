@@ -29,6 +29,11 @@ body {
 }
 
 .app__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   padding: 1.5rem 2rem;
   background: var(--color-surface);
   border-bottom: 1px solid #e3e6ea;
@@ -56,4 +61,45 @@ body {
   color: var(--color-muted);
   font-size: 0.8125rem;
   border-top: 1px solid #e3e6ea;
+}
+
+.variant-switcher {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #cfd5dc;
+  border-radius: 8px;
+}
+
+.variant-switcher__option {
+  padding: 0.5rem 1rem;
+  color: var(--color-text);
+  font: inherit;
+  background: var(--color-surface);
+  border: 0;
+  cursor: pointer;
+}
+
+.variant-switcher__option + .variant-switcher__option {
+  border-left: 1px solid #cfd5dc;
+}
+
+.variant-switcher__option[aria-pressed='true'] {
+  color: #fff;
+  background: var(--color-accent);
+}
+
+.variant-switcher__option:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -4px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

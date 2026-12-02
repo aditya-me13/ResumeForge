@@ -1,0 +1,100 @@
+.resume-page {
+  --page-text: #1a1a1a;
+  --page-muted: #555;
+  --page-accent: var(--color-accent, #1f4e79);
+
+  width: min(100%, 210mm);
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 16mm 18mm;
+  color: var(--page-text);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 10.5pt;
+  line-height: 1.35;
+  background: #fff;
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.08),
+    0 8px 24px rgb(0 0 0 / 0.06);
+}
+
+.resume-page__header {
+  margin-bottom: 10pt;
+  text-align: center;
+}
+
+.resume-page__name {
+  margin: 0;
+  color: var(--page-accent);
+  font-size: 20pt;
+  letter-spacing: 0.02em;
+}
+
+.resume-page__headline {
+  margin: 2pt 0 0;
+  color: var(--page-muted);
+  font-style: italic;
+}
+
+.resume-page__contact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4pt 12pt;
+  margin: 4pt 0 0;
+  font-size: 9.5pt;
+}
+
+.resume-page__contact a {
+  color: inherit;
+}
+
+.resume-section {
+  margin-top: 10pt;
+}
+
+.resume-section__title {
+  margin: 0 0 4pt;
+  padding-bottom: 2pt;
+  color: var(--page-accent);
+  font-size: 11pt;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: 1px solid currentColor;
+}
+
+.resume-item {
+  margin-bottom: 6pt;
+}
+
+.resume-item__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12pt;
+}
+
+.resume-item__row--sub {
+  color: var(--page-muted);
+  font-style: italic;
+}
+
+.resume-item__heading {
+  font-weight: 700;
+}
+
+.resume-item__dates {
+  white-space: nowrap;
+}
+
+.resume-item__bullets {
+  margin: 2pt 0 0;
+  padding-left: 14pt;
+}
+
+.resume-item__bullets li + li {
+  margin-top: 1pt;
+}
+
+.resume-item__summary,
+.resume-item__skills {
+  margin: 0 0 3pt;
+}

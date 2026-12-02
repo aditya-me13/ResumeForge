@@ -43,6 +43,7 @@ npm run dev     # http://localhost:5173
 ```
 src/
   app/        App shell and composition root
+  domain/     Framework-free core: types, resolveVariant, variant operations, schema and migrations
   features/   Feature modules (import, master, canvas, variants, theme, export), each with an index.ts public API
   shared/     Framework-free utilities and config
   styles/     Global styles and design tokens
