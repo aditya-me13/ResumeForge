@@ -3,6 +3,16 @@
 All notable changes to this project are documented here.
 Versions follow `vA.B.C`: A = major or breaking, B = feature, C = bug fix (see CONTRIBUTING.md).
 
+## [v0.2.0] - 2026-12-03
+
+### Added
+
+- Domain model: a master resume as the content library, with bullets that can hold several tone-tagged phrasings, and variants as ordered views over it (inclusion, order, phrasing choice, variant-only overrides).
+- `resolveVariant`: the single pure function that turns master + variant into what gets rendered, with diagnostics for missing and newly added (unplaced) content.
+- Variant operations: create from master with tone-matched phrasings, fork, and sync after master edits.
+- Workspace validation (zod) and a schema migration framework (schema v1).
+- Read-only resume preview with a switcher between sample Balanced, Finance and Tech versions.
+
 ## [v0.1.0] - 2026-12-03
 
 ### Added
