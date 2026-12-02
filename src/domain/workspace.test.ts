@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest'
+import type { Result } from '../shared/lib'
+import { FIXED_NOW } from './testing/fixtures'
+import {
+  CURRENT_SCHEMA_VERSION,
+  createEmptyWorkspace,
+  createSampleWorkspace,
+  parseWorkspace,
+} from './workspace'
+
+const roundTrip = (value: unknown): unknown => JSON.parse(JSON.stringify(value))
+
+function unwrap<T, E>(result: Result<T, E>): T {
+  if (!result.ok) throw new Error(`Expected ok, got ${JSON.stringify(result.error)}`)
+  return result.value
+}
+
+function unwrapErr<T, E>(result: Result<T, E>): E {
+  if (result.ok) throw new Error('Expected an error result')
+  return result.error
+}
+
+describe('parseWorkspace', () => {
+  it('accepts a valid workspace after a JSON round trip', () => {
+    const workspace = createSampleWorkspace(FIXED_NOW)
+    expect(unwrap(parseWorkspace(roundTrip(workspace)))).toEqual(workspace)
+  })
+
+  it.each([null, 'text', 42, []])('rejects non-object input %j', (input) => {
+    const result = parseWorkspace(input)
+    expect(unwrapErr(result).code).toBe('not-an-object')
+  })
+
+  it('rejects data without a schema version', () => {
+    const result = parseWorkspace({ master: {}, variants: [] })
+    expect(unwrapErr(result).code).toBe('missing-version')
+  })
+
+  it('rejects data from a newer app version', () => {
+    const result = parseWorkspace({ ...createEmptyWorkspace(), schemaVersion: 99 })
+    expect(unwrapErr(result).code).toBe('newer-version')
+  })
+
+  it('reports field paths for invalid data', () => {
+    const broken = roundTrip(createSampleWorkspace(FIXED_NOW)) as {
+      master: { sections: { type: string }[] }
+    }
+    const first = broken.master.sections[0]
+    if (first) first.type = 'not-a-type'
+
+    const error = unwrapErr(parseWorkspace(broken))
+    expect(error.code).toBe('invalid')
+    expect(error.issues?.[0]).toMatch(/^master\.sections\.0\.type/)
+  })
+
+  it('runs migrations in order up to the current version', () => {
+    const current = createSampleWorkspace(FIXED_NOW)
+    const legacy = { ...(roundTrip(current) as object), schemaVersion: 1, legacyField: true }
+    const calls: number[] = []
+
+    const result = parseWorkspace(legacy, {
+      currentVersion: 3,
+      migrations: {
+        1: (d) => (calls.push(1), d),
+        2: (d) => {
+          calls.push(2)
+          const { legacyField: _dropped, ...rest } = d
+          return rest
+        },
+      },
+    })
+
+    expect(calls).toEqual([1, 2])
+    expect(unwrap(result).schemaVersion).toBe(3)
+  })
+
+  it('fails when a migration step is missing', () => {
+    const result = parseWorkspace(createEmptyWorkspace(), { currentVersion: 2, migrations: {} })
+    expect(unwrapErr(result).message).toMatch(/No migration from schema 1 to 2/)
+  })
+
+  it('repairs a dangling active variant id and dangling selections', () => {
+    const workspace = roundTrip(createSampleWorkspace(FIXED_NOW)) as ReturnType<
+      typeof createSampleWorkspace
+    >
+    workspace.activeVariantId = 'deleted-variant'
+    workspace.variants[0]?.sections.push({ sectionId: 'ghost', included: true, items: [] })
+
+    const repaired = unwrap(parseWorkspace(workspace))
+    expect(repaired.activeVariantId).toBe('sample-balanced')
+    expect(repaired.variants[0]?.sections.map((s) => s.sectionId)).not.toContain('ghost')
+  })
+})
+
+describe('workspace factories', () => {
+  it('creates an empty workspace at the current schema version', () => {
+    expect(createEmptyWorkspace()).toEqual({
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+      master: { profile: { name: '', links: [] }, sections: [] },
+      variants: [],
+    })
+  })
+
+  it('creates a sample workspace with three tone variants', () => {
+    const workspace = createSampleWorkspace(FIXED_NOW)
+    expect(workspace.variants.map((v) => v.tone)).toEqual(['neutral', 'finance', 'tech'])
+    expect(workspace.activeVariantId).toBe('sample-balanced')
+  })
+})
