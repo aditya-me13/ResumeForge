@@ -40,6 +40,16 @@ GitHub release with that changelog section as notes.
 Dependabot PRs are exempt from the commit-count and version-bump checks; their updates ship with the
 next versioned release.
 
+## Stability from v1
+
+Users keep their resumes in their own browser and in backup files, so from `v1.0.0` on:
+
+- Workspaces and backups saved by any `v1.x` release must load in every later release.
+- Adding optional fields with defaults (as with version styles in `v0.7.0`) is a minor change.
+- Renaming, removing or restructuring stored data needs a schema version bump with a migration in
+  `src/domain/workspace.ts`, a test that upgrades real old data, and a **major** version bump.
+- PDF output may improve in minor releases; it must keep real, selectable text.
+
 ## Rules
 
 - **No AI attribution anywhere.** Files, comments, commit messages, PR titles and descriptions,
