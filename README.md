@@ -5,13 +5,13 @@ drag-and-drop, grid-based editor, then download a professional, ATS-readable PDF
 
 > Status: early development (`v0.x`). See [CHANGELOG.md](CHANGELOG.md).
 
-**Available now:** import your resume (PDF, DOCX, PPTX or pasted text) with a review screen, edit the master resume (including alternative wordings per tone), create and manage tailored versions, drag, hide, reword and edit content per version on the page, autosave in your browser, undo/redo, and backup/restore.
+**Available now:** import your resume (PDF, DOCX, PPTX or pasted text) with a review screen, edit the master resume (including alternative wordings per tone), create and manage tailored versions, drag, hide, reword and edit content per version on the page, themes, two-column layout and sector presets, a one-page fit meter with fit-to-page, autosave in your browser, undo/redo, and backup/restore.
 
 ## Planned features (MVP)
 
 - Import an existing resume (PDF, DOCX, PPTX) into a structured master, parsed entirely in the browser.
 - Master + variants: edit once in the master, and every variant updates unless you override it.
-- Grid canvas: drag, reorder, resize and toggle sections, items and bullets.
+- Page canvas: drag, reorder and toggle sections, items and bullets, in one or two columns.
 - Curated professional themes and sector presets, plus a one-page fit meter.
 - One-click PDF export with real, selectable text.
 - Local-first: data stays in your browser (IndexedDB), with workspace backup and restore.

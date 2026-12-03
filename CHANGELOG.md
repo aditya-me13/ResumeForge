@@ -3,6 +3,20 @@
 All notable changes to this project are documented here.
 Versions follow `vA.B.C`: A = major or breaking, B = feature, C = bug fix (see CONTRIBUTING.md).
 
+## [v0.7.0] - 2026-12-04
+
+### Added
+
+- Design panel for each version: four curated themes (Classic, Modern, Minimal, Executive), six accent colours, spacing (compact, normal, airy), text size (85–115 %) and paper size (A4 or US Letter).
+- Two-column layout with a sidebar (narrow, medium or wide). Skills, education, certifications and awards start in the sidebar; move any section with "To sidebar" / "To main" and drag to reorder within a column.
+- Sector presets (Balanced, Finance, Tech, Consulting, Academic) set the tone, look and usual section order in one click, keeping hidden content and version-only edits. New versions start from the preset for their tone.
+- Page fit meter: shows how full the page is, marks where page 2 starts, and "Fit to one page" tightens spacing, then text size, until it fits (one undo step).
+
+### Changed
+
+- The canvas and the preview share one page renderer driven by the same theme tokens the PDF export will use.
+- Saved versions without a style load with the default look; no migration is needed.
+
 ## [v0.6.0] - 2026-12-04
 
 ### Added
