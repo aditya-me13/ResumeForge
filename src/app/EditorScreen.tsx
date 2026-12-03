@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import {
+  DEFAULT_STYLE,
   addVariantToWorkspace,
+  applyPreset,
   collectShelf,
   createVariantFromMaster,
   forkVariant,
@@ -10,6 +12,7 @@ import {
   setBulletIncluded,
   setItemIncluded,
   setSectionIncluded,
+  setVariantStyle,
   setVariantTone,
   syncVariant,
   type MasterResume,
@@ -18,6 +21,7 @@ import {
   type Tone,
 } from '../domain'
 import { Shelf, VersionCanvas } from '../features/canvas'
+import { DesignPanel, FitMeter, useFitToPage } from '../features/design'
 import { MasterEditor } from '../features/master-editor'
 import { ResumePreview } from '../features/preview'
 import { VersionManager, type NewVersionSource } from '../features/versions'
@@ -43,6 +47,10 @@ export function EditorScreen({ onImport }: { onImport: () => void }) {
     [master, variant],
   )
   const shelf = useMemo(() => (variant ? collectShelf(master, variant) : []), [master, variant])
+  const fit = useFitToPage(variant?.style ?? DEFAULT_STYLE, (style) => {
+    // One undo step for the whole fitting run.
+    if (variant) updateVariant(variant.id, (v) => ({ ...v, style }), `fit.${variant.id}`)
+  })
 
   if (!variant || !resolved) {
     return <p className="empty-state">No resume version yet.</p>
@@ -79,6 +87,22 @@ export function EditorScreen({ onImport }: { onImport: () => void }) {
             <>
               <VersionPanel master={master} variant={variant} />
               <hr className="editor__divider" />
+              <DesignPanel
+                key={variant.id}
+                style={variant.style}
+                tone={variant.tone}
+                onChange={(patch, coalesceKey) =>
+                  updateVariant(
+                    variant.id,
+                    (v) => setVariantStyle(v, patch),
+                    coalesceKey && `${coalesceKey}.${variant.id}`,
+                  )
+                }
+                onApplyPreset={(preset) =>
+                  updateVariant(variant.id, (v) => applyPreset(master, v, preset))
+                }
+              />
+              <hr className="editor__divider" />
               <Shelf
                 entries={shelf}
                 onShow={(entry) => updateVariant(variant.id, (v) => showEntry(v, entry))}
@@ -89,14 +113,21 @@ export function EditorScreen({ onImport }: { onImport: () => void }) {
           )}
         </aside>
         <div className="editor__canvas">
+          <FitMeter
+            report={fit.report}
+            canTighten={fit.canTighten}
+            fitting={fit.fitting}
+            onFit={fit.start}
+          />
           {mode === 'arrange' ? (
             <VersionCanvas
               master={master}
               resume={resolved}
               onChange={(update) => updateVariant(variant.id, update)}
+              onFit={fit.onFit}
             />
           ) : (
-            <ResumePreview resume={resolved} />
+            <ResumePreview resume={resolved} onFit={fit.onFit} />
           )}
         </div>
       </div>
@@ -126,7 +157,7 @@ function VersionPanel({ master, variant }: { master: MasterResume; variant: Resu
   const create = (name: string, tone: Tone, source: NewVersionSource) => {
     const next =
       source === 'master'
-        ? createVariantFromMaster(master, { name, tone })
+        ? applyPreset(master, createVariantFromMaster(master, { name, tone }), tone)
         : withTone(forkVariant(variant, { name }), tone)
     updateWorkspace((ws) => addVariantToWorkspace(ws, next))
   }

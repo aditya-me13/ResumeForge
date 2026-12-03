@@ -151,6 +151,54 @@ describe('App', () => {
     )
   })
 
+  it('restyles a version and undoes it', async () => {
+    await renderWithStore(<App />)
+    const page = () => screen.getByRole('article', { name: 'Balanced resume, editable' })
+    const theme = within(screen.getByRole('group', { name: 'Theme' }))
+    expect(page()).toHaveClass('resume-page--title-rule')
+
+    fireEvent.click(theme.getByRole('button', { name: 'Modern' }))
+    expect(page()).toHaveClass('resume-page--title-bar')
+    fireEvent.click(screen.getByRole('button', { name: 'Burgundy' }))
+    expect(page().style.getPropertyValue('--page-accent')).toBe('#7a1f2b')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(page()).toHaveClass('resume-page--title-rule')
+  })
+
+  it('applies a sector preset to the active version', async () => {
+    await renderWithStore(<App />)
+    fireEvent.change(screen.getByRole('combobox', { name: 'Sector preset' }), {
+      target: { value: 'tech' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
+    expect(sectionTitles()).toEqual(['Summary', 'Skills', 'Experience', 'Projects', 'Education'])
+    expect(screen.getByLabelText('Tone')).toHaveValue('tech')
+  })
+
+  it('lays a version out in two columns and moves sections between them', async () => {
+    await renderWithStore(<App />)
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Layout' })).getByRole('button', {
+        name: 'Two columns',
+      }),
+    )
+    expect(sectionTitles()).toEqual(['Education', 'Skills', 'Summary', 'Experience', 'Projects'])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Move Projects to the sidebar' }))
+    expect(sectionTitles()).toEqual(['Projects', 'Education', 'Skills', 'Summary', 'Experience'])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Move Skills to the main column' }))
+    expect(sectionTitles()).toContain('Skills')
+    expect(screen.getByRole('group', { name: 'Sidebar width' })).toBeInTheDocument()
+  })
+
+  it('shows the page fit meter', async () => {
+    await renderWithStore(<App />)
+    expect(screen.getByText('Fits on one page')).toBeInTheDocument()
+  })
+
   it('shows the recovery screen for unreadable saved data', async () => {
     await renderWithStore(<App />, { adapter: createMemoryAdapter({ schemaVersion: 1 }) })
     expect(
