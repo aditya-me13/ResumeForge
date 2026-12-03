@@ -3,6 +3,14 @@
 All notable changes to this project are documented here.
 Versions follow `vA.B.C`: A = major or breaking, B = feature, C = bug fix (see CONTRIBUTING.md).
 
+## [v0.8.0] - 2026-12-04
+
+### Added
+
+- One-click **Download PDF** for the active version, saved as `Name_Version.pdf`.
+- The PDF has real, selectable text (ATS-readable), matches the page's theme, accent, spacing, text size, paper size and one- or two-column layout, keeps section titles with their first entry, and never hyphenates words.
+- ADR 0004 records the PDF export approach.
+
 ## [v0.7.0] - 2026-12-04
 
 ### Added

@@ -1,7 +1,7 @@
 {
   "name": "resumeforge",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Drag-and-drop resume tailoring tool: one master resume, many sector-specific variants.",
   "type": "module",
   "engines": {
@@ -26,6 +26,7 @@
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@react-pdf/renderer": "^4.9.2",
     "idb-keyval": "^6.3.0",
     "jszip": "^3.10.2",
     "pdfjs-dist": "^6.5.438",

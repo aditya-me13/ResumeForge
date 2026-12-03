@@ -23,6 +23,7 @@ import {
 import { Shelf, VersionCanvas } from '../features/canvas'
 import { DesignPanel, FitMeter, useFitToPage } from '../features/design'
 import { MasterEditor } from '../features/master-editor'
+import { DownloadPdfButton } from '../features/pdf'
 import { ResumePreview } from '../features/preview'
 import { VersionManager, type NewVersionSource } from '../features/versions'
 import { selectActiveVariant, useWorkspace } from '../store'
@@ -66,20 +67,23 @@ export function EditorScreen({ onImport }: { onImport: () => void }) {
           </button>
         </div>
       )}
-      <fieldset className="mode-switch">
-        <legend className="visually-hidden">Editor mode</legend>
-        {MODES.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            className="mode-switch__option"
-            aria-pressed={mode === m.id}
-            onClick={() => setMode(m.id)}
-          >
-            {m.label}
-          </button>
-        ))}
-      </fieldset>
+      <div className="editor__bar">
+        <fieldset className="mode-switch">
+          <legend className="visually-hidden">Editor mode</legend>
+          {MODES.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              className="mode-switch__option"
+              aria-pressed={mode === m.id}
+              onClick={() => setMode(m.id)}
+            >
+              {m.label}
+            </button>
+          ))}
+        </fieldset>
+        <DownloadPdfButton resume={resolved} />
+      </div>
 
       <div className={`editor editor--${mode}`}>
         <aside className="editor__sidebar">
