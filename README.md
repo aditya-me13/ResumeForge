@@ -5,7 +5,7 @@ drag-and-drop, grid-based editor, then download a professional, ATS-readable PDF
 
 > Status: early development (`v0.x`). See [CHANGELOG.md](CHANGELOG.md).
 
-**Available now:** import your resume (PDF, DOCX, PPTX or pasted text) with a review screen, edit the master resume (including alternative wordings per tone), create and manage tailored versions, drag, hide, reword and edit content per version on the page, themes, two-column layout and sector presets, a one-page fit meter with fit-to-page, autosave in your browser, undo/redo, and backup/restore.
+**Available now:** import your resume (PDF, DOCX, PPTX or pasted text) with a review screen, edit the master resume (including alternative wordings per tone), create and manage tailored versions, drag, hide, reword and edit content per version on the page, themes, two-column layout and sector presets, a one-page fit meter with fit-to-page, one-click text-based PDF download, autosave in your browser, undo/redo, and backup/restore.
 
 ## Planned features (MVP)
 
