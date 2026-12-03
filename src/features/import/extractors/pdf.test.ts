@@ -86,3 +86,40 @@ describe('pdf layout helpers', () => {
     expect(lines.map((l) => l.text)).toEqual(['Hello world'])
   })
 })
+
+describe('pdf -> structured master', () => {
+  it('turns an extracted PDF into sections, entries and bullets', async () => {
+    const { structureResume } = await import('../structurer')
+    const pdf = makePdf([
+      [
+        { text: 'Jane Doe', x: 72, y: 740, size: 18, bold: true },
+        { text: 'jane@example.com | Austin, TX', x: 72, y: 722 },
+        { text: 'EXPERIENCE', x: 72, y: 690, size: 12, bold: true },
+        { text: 'Engineer, Acme', x: 72, y: 672, bold: true },
+        { text: 'Jan 2020 – Present', x: 450, y: 672 },
+        { text: '• Built a pricing engine used by 3 teams', x: 80, y: 658 },
+        { text: 'EDUCATION', x: 72, y: 630, size: 12, bold: true },
+        { text: 'B.S. Economics', x: 72, y: 612, bold: true },
+        { text: '2019', x: 500, y: 612 },
+      ],
+    ])
+    const doc = await extractor.extract(toBuffer(pdf))
+    const { master, lowConfidenceCount } = structureResume(doc.lines)
+
+    expect(master.profile).toMatchObject({
+      name: 'Jane Doe',
+      email: 'jane@example.com',
+      location: 'Austin, TX',
+    })
+    expect(
+      master.sections.map((s) => ({
+        type: s.type,
+        items: s.items.map((i) => [i.heading, i.subheading, i.dates, i.bullets.length]),
+      })),
+    ).toEqual([
+      { type: 'experience', items: [['Engineer', 'Acme', 'Jan 2020 – Present', 1]] },
+      { type: 'education', items: [['B.S. Economics', undefined, '2019', 0]] },
+    ])
+    expect(lowConfidenceCount).toBe(0)
+  })
+})
