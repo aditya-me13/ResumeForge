@@ -128,6 +128,8 @@ export interface ResolvedBullet {
   id: Id
   text: string
   isOverridden: boolean
+  /** The master wording shown (when not overridden). */
+  phrasingId?: Id | undefined
 }
 
 export interface ResolvedItem {

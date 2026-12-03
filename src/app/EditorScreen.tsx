@@ -1,8 +1,26 @@
 import { useMemo, useState } from 'react'
-import { isSampleWorkspace, moveSection, resolveVariant, setSectionIncluded } from '../domain'
+import {
+  addVariantToWorkspace,
+  collectShelf,
+  createVariantFromMaster,
+  forkVariant,
+  isSampleWorkspace,
+  removeVariantFromWorkspace,
+  resolveVariant,
+  setBulletIncluded,
+  setItemIncluded,
+  setSectionIncluded,
+  setVariantTone,
+  syncVariant,
+  type MasterResume,
+  type ResumeVariant,
+  type ShelfEntry,
+  type Tone,
+} from '../domain'
+import { Shelf, VersionCanvas } from '../features/canvas'
 import { MasterEditor } from '../features/master-editor'
-import { SectionOutline } from '../features/outline'
 import { ResumePreview } from '../features/preview'
+import { VersionManager, type NewVersionSource } from '../features/versions'
 import { selectActiveVariant, useWorkspace } from '../store'
 
 type Mode = 'arrange' | 'content'
@@ -24,6 +42,7 @@ export function EditorScreen({ onImport }: { onImport: () => void }) {
     () => (variant ? resolveVariant(master, variant).resume : undefined),
     [master, variant],
   )
+  const shelf = useMemo(() => (variant ? collectShelf(master, variant) : []), [master, variant])
 
   if (!variant || !resolved) {
     return <p className="empty-state">No resume version yet.</p>
@@ -57,22 +76,76 @@ export function EditorScreen({ onImport }: { onImport: () => void }) {
       <div className={`editor editor--${mode}`}>
         <aside className="editor__sidebar">
           {mode === 'arrange' ? (
-            <SectionOutline
-              master={master}
-              variant={variant}
-              onToggle={(id, included) =>
-                updateVariant(variant.id, (v) => setSectionIncluded(v, id, included))
-              }
-              onMove={(id, to) => updateVariant(variant.id, (v) => moveSection(v, id, to))}
-            />
+            <>
+              <VersionPanel master={master} variant={variant} />
+              <hr className="editor__divider" />
+              <Shelf
+                entries={shelf}
+                onShow={(entry) => updateVariant(variant.id, (v) => showEntry(v, entry))}
+              />
+            </>
           ) : (
             <MasterEditor master={master} onChange={updateMaster} />
           )}
         </aside>
         <div className="editor__canvas">
-          <ResumePreview resume={resolved} />
+          {mode === 'arrange' ? (
+            <VersionCanvas
+              master={master}
+              resume={resolved}
+              onChange={(update) => updateVariant(variant.id, update)}
+            />
+          ) : (
+            <ResumePreview resume={resolved} />
+          )}
         </div>
       </div>
     </>
+  )
+}
+
+function showEntry(variant: ResumeVariant, entry: ShelfEntry): ResumeVariant {
+  switch (entry.kind) {
+    case 'section':
+      return setSectionIncluded(variant, entry.id, true)
+    case 'item':
+      return setItemIncluded(variant, entry.id, true)
+    case 'bullet':
+      return setBulletIncluded(variant, entry.id, true)
+  }
+}
+
+function VersionPanel({ master, variant }: { master: MasterResume; variant: ResumeVariant }) {
+  const versionCount = useWorkspace((s) => s.workspace.variants.length)
+  const updateVariant = useWorkspace((s) => s.updateVariant)
+  const updateWorkspace = useWorkspace((s) => s.updateWorkspace)
+
+  const withTone = (v: ResumeVariant, tone: Tone) =>
+    syncVariant(master, setVariantTone(v, tone), { preferTone: true })
+
+  const create = (name: string, tone: Tone, source: NewVersionSource) => {
+    const next =
+      source === 'master'
+        ? createVariantFromMaster(master, { name, tone })
+        : withTone(forkVariant(variant, { name }), tone)
+    updateWorkspace((ws) => addVariantToWorkspace(ws, next))
+  }
+
+  return (
+    <VersionManager
+      variant={variant}
+      canDelete={versionCount > 1}
+      onRename={(name) =>
+        updateVariant(variant.id, (v) => ({ ...v, name }), `variant.name.${variant.id}`)
+      }
+      onToneChange={(tone) => updateVariant(variant.id, (v) => withTone(v, tone))}
+      onDuplicate={() =>
+        updateWorkspace((ws) =>
+          addVariantToWorkspace(ws, forkVariant(variant, { name: `${variant.name} (copy)` })),
+        )
+      }
+      onDelete={() => updateWorkspace((ws) => removeVariantFromWorkspace(ws, variant.id))}
+      onCreate={create}
+    />
   )
 }

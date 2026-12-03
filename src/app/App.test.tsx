@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { createMemoryAdapter } from '../shared/storage'
 import { renderWithStore } from '../test/renderWithStore'
@@ -21,7 +21,7 @@ describe('App', () => {
 
   it('switches the preview between sample variants', async () => {
     await renderWithStore(<App />)
-    expect(screen.getByRole('article', { name: 'Balanced resume preview' })).toBeInTheDocument()
+    expect(screen.getByRole('article', { name: 'Balanced resume, editable' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Finance' }))
 
@@ -33,32 +33,60 @@ describe('App', () => {
     ).toBeInTheDocument()
   })
 
-  it('hides a section from the outline and undoes it', async () => {
+  it('hides a section on the page, brings it back from the shelf and undoes', async () => {
     await renderWithStore(<App />)
     const undo = screen.getByRole('button', { name: 'Undo' })
     expect(undo).toBeDisabled()
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Projects' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Hide section from this version: Projects' }),
+    )
     expect(sectionTitles()).not.toContain('Projects')
+    expect(screen.getByRole('heading', { name: 'Hidden in this version (1)' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show Projects' }))
+    expect(sectionTitles()).toContain('Projects')
 
     fireEvent.click(undo)
-    expect(sectionTitles()).toContain('Projects')
+    expect(sectionTitles()).not.toContain('Projects')
     expect(screen.getByRole('button', { name: 'Redo' })).toBeEnabled()
   })
 
-  it('reorders sections from the outline', async () => {
+  it('edits a bullet for one version only', async () => {
     await renderWithStore(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'Move Skills up' }))
-    expect(sectionTitles().slice(-2)).toEqual(['Skills', 'Education'])
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Edit for this version: Designed a portfolio KPI/ }),
+    )
+    const box = screen.getByRole('textbox', { name: /^Text of this bullet for this version/ })
+    fireEvent.change(box, { target: { value: 'Built a KPI dashboard for 3 desks' } })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect(screen.getByText('Built a KPI dashboard for 3 desks')).toBeInTheDocument()
+    expect(screen.getByText('edited here')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Finance' }))
+    expect(screen.queryByText('Built a KPI dashboard for 3 desks')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Balanced' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Use the master text again/ }))
+    expect(screen.queryByText('edited here')).not.toBeInTheDocument()
   })
 
   it('undoes with the keyboard shortcut', async () => {
     await renderWithStore(<App />)
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Projects' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Hide section from this version: Projects' }),
+    )
     act(() => {
       fireEvent.keyDown(window, { key: 'z', metaKey: true })
     })
     expect(sectionTitles()).toContain('Projects')
+  })
+
+  it('switches a bullet to another wording on the page', async () => {
+    await renderWithStore(<App />)
+    const picker = screen.getByRole('combobox', { name: /^Wording for: Ran pricing experiments/ })
+    fireEvent.change(picker, { target: { value: 'b-co-pricing-p2' } })
+    expect(screen.getByText(/^Quantified pricing elasticity/)).toBeInTheDocument()
   })
 
   it('imports a pasted resume, replacing the sample, and can undo it', async () => {
@@ -93,6 +121,36 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Alex Morgan' })).toBeInTheDocument()
   })
 
+  it('creates, renames, retones, duplicates and deletes versions', async () => {
+    await renderWithStore(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'New version' }))
+    const form = screen.getByRole('form', { name: 'New version' })
+    fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'Quant' } })
+    fireEvent.change(within(form).getByLabelText('Tone'), { target: { value: 'tech' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Create' }))
+    expect(screen.getByRole('button', { name: 'Quant' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText(/^Analyst-engineer with 4 years/)).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Quant Desk' } })
+    expect(screen.getByRole('button', { name: 'Quant Desk' })).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Tone'), { target: { value: 'finance' } })
+    expect(screen.getByText(/financial modelling, valuation/)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Duplicate' }))
+    expect(screen.getByRole('button', { name: 'Quant Desk (copy)' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(screen.queryByRole('button', { name: 'Quant Desk (copy)' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Quant Desk' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
   it('shows the recovery screen for unreadable saved data', async () => {
     await renderWithStore(<App />, { adapter: createMemoryAdapter({ schemaVersion: 1 }) })
     expect(
@@ -100,6 +158,6 @@ describe('App', () => {
     ).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Start fresh' }))
-    expect(screen.getByRole('article', { name: 'Balanced resume preview' })).toBeInTheDocument()
+    expect(screen.getByRole('article', { name: 'Balanced resume, editable' })).toBeInTheDocument()
   })
 })

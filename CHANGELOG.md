@@ -3,6 +3,19 @@
 All notable changes to this project are documented here.
 Versions follow `vA.B.C`: A = major or breaking, B = feature, C = bug fix (see CONTRIBUTING.md).
 
+## [v0.6.0] - 2026-12-04
+
+### Added
+
+- Interactive page for each version: drag sections, entries and bullets to reorder them, with the mouse, touch or keyboard (focus a handle, Space, arrow keys, Space).
+- Hover tools on the page: hide anything from this version, pick which wording a bullet uses, or edit a bullet's text for this version only (marked "edited here", with Reset).
+- Shelf: lists everything a version hides and brings it back with one click.
+- Version settings: rename, change tone (bullets switch to wordings for that tone), duplicate, delete, and create new versions from the whole master or a copy of the current version.
+
+### Changed
+
+- The section checklist is replaced by hiding and dragging directly on the page.
+
 ## [v0.5.0] - 2026-12-04
 
 ### Added
