@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { createEmptyWorkspace, createSampleWorkspace, setSectionIncluded } from '../domain'
+import {
+  addSection,
+  createEmptyWorkspace,
+  createSampleWorkspace,
+  setSectionIncluded,
+  type MasterResume,
+} from '../domain'
 import { FIXED_NOW } from '../domain/testing/fixtures'
 import { createMemoryAdapter, type StorageAdapter } from '../shared/storage'
 import {
@@ -123,5 +129,78 @@ describe('edits and history', () => {
       loadError: undefined,
       rawData: undefined,
     })
+  })
+})
+
+describe('updateMaster', () => {
+  const clock = (start = FIXED_NOW.getTime()) => {
+    let t = start
+    return { now: () => new Date(t), tick: (ms: number) => (t += ms) }
+  }
+
+  async function storeWithClock() {
+    const c = clock()
+    const store = createWorkspaceStore({
+      adapter: createMemoryAdapter(),
+      now: c.now,
+      coalesceMs: 1000,
+    })
+    await store.getState().hydrate()
+    return { store, ...c }
+  }
+
+  const rename = (name: string) => (m: MasterResume) => ({ ...m, profile: { ...m.profile, name } })
+
+  it('edits the master as one undoable step', async () => {
+    const { store } = await storeWithClock()
+    store.getState().updateMaster(rename('Sam'))
+    expect(store.getState().workspace.master.profile.name).toBe('Sam')
+    store.getState().undo()
+    expect(store.getState().workspace.master.profile.name).toBe('Alex Morgan')
+  })
+
+  it('merges quick edits with the same key into one undo step', async () => {
+    const { store, tick } = await storeWithClock()
+    store.getState().updateMaster(rename('S'), 'profile.name')
+    tick(300)
+    store.getState().updateMaster(rename('Sa'), 'profile.name')
+    tick(300)
+    store.getState().updateMaster(rename('Sam'), 'profile.name')
+
+    expect(store.getState().past).toHaveLength(1)
+    store.getState().undo()
+    expect(store.getState().workspace.master.profile.name).toBe('Alex Morgan')
+  })
+
+  it('starts a new step after a pause, a different key or an undo', async () => {
+    const { store, tick } = await storeWithClock()
+    store.getState().updateMaster(rename('A'), 'profile.name')
+    tick(2000)
+    store.getState().updateMaster(rename('B'), 'profile.name')
+    store.getState().updateMaster(rename('C'), 'profile.headline')
+    expect(store.getState().past).toHaveLength(3)
+
+    store.getState().undo()
+    store.getState().updateMaster(rename('D'), 'profile.headline')
+    expect(store.getState().past).toHaveLength(3)
+  })
+
+  it('includes new master content in the active version only', async () => {
+    const { store } = await storeWithClock()
+    store.getState().updateMaster((m) => addSection(m, 'awards', 'sec-awards'))
+    const state = store.getState()
+    const included = (variantId: string) =>
+      state.workspace.variants
+        .find((v) => v.id === variantId)
+        ?.sections.find((s) => s.sectionId === 'sec-awards')?.included
+
+    expect(included('sample-balanced')).toBe(true)
+    expect(included('sample-finance')).toBe(false)
+  })
+
+  it('ignores updates that return the same master', async () => {
+    const { store } = await storeWithClock()
+    store.getState().updateMaster((m) => m)
+    expect(store.getState().past).toHaveLength(0)
   })
 })
