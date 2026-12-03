@@ -264,39 +264,6 @@ body {
   }
 }
 
-.outline__title {
-  margin: 0 0 0.5rem;
-  color: var(--color-muted);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.outline__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.outline__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.25rem 0;
-}
-
-.outline__label {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  cursor: pointer;
-}
-
-.outline__moves {
-  display: flex;
-  gap: 0.125rem;
-}
-
 .empty-state {
   color: var(--color-muted);
   text-align: center;

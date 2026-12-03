@@ -14,12 +14,15 @@ import {
 } from '@dnd-kit/sortable'
 import { useMemo } from 'react'
 import {
+  setSectionColumn,
   setBulletIncluded,
   setBulletOverride,
   setBulletPhrasing,
   setItemIncluded,
   setSectionIncluded,
   type Bullet,
+  type Column,
+  type FitReport,
   type Id,
   type MasterResume,
   type ResolvedItem,
@@ -27,7 +30,7 @@ import {
   type ResolvedSection,
   type ResumeVariant,
 } from '../../domain'
-import '../../styles/resume-page.css'
+import { ResumePage } from '../page'
 import { CanvasBulletContent, type BulletActions } from './CanvasBullet'
 import { dragId, reorderFromDrop } from './dnd'
 import { SortableBlock } from './SortableBlock'
@@ -39,10 +42,11 @@ interface VersionCanvasProps {
   master: MasterResume
   resume: ResolvedResume
   onChange: VariantChange
+  onFit?: (report: FitReport) => void
 }
 
 /** The page for one version: drag to reorder, hide, pick wordings, edit text for this version. */
-export function VersionCanvas({ master, resume, onChange }: VersionCanvasProps) {
+export function VersionCanvas({ master, resume, onChange, onFit }: VersionCanvasProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -69,79 +73,98 @@ export function VersionCanvas({ master, resume, onChange }: VersionCanvasProps) 
   const hideItem = (id: Id) => onChange((v) => setItemIncluded(v, id, false))
   const hideSection = (id: Id) => onChange((v) => setSectionIncluded(v, id, false))
 
-  const { profile } = resume
-  const contact = [profile.email, profile.phone, profile.location].filter(Boolean)
+  const moveToColumn = (id: Id, column: Column) => onChange((v) => setSectionColumn(v, id, column))
+  const twoColumns = resume.style.layout === 'sidebar'
 
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-      <article
-        className="resume-page resume-page--editable"
-        aria-label={`${resume.variantName} resume, editable`}
-      >
-        <header className="resume-page__header">
-          <h2 className="resume-page__name">{profile.name || 'Your name'}</h2>
-          {profile.headline && <p className="resume-page__headline">{profile.headline}</p>}
-          {(contact.length > 0 || profile.links.length > 0) && (
-            <p className="resume-page__contact">
-              {contact.map((c) => (
-                <span key={c}>{c}</span>
-              ))}
-              {profile.links.map((link) => (
-                <a key={link.id} href={link.url}>
-                  {link.label}
-                </a>
-              ))}
-            </p>
-          )}
-        </header>
-
-        <SortableContext
-          items={resume.sections.map((s) => dragId({ kind: 'section', id: s.id }))}
-          strategy={verticalListSortingStrategy}
-        >
-          {resume.sections.map((section) => (
-            <CanvasSection
-              key={section.id}
-              section={section}
-              bullets={bullets}
-              actions={actions}
-              onHideSection={hideSection}
-              onHideItem={hideItem}
-            />
-          ))}
-        </SortableContext>
-        {resume.sections.length === 0 && (
-          <p className="canvas-empty">Everything is hidden. Bring content back from the shelf.</p>
+      <ResumePage
+        resume={resume}
+        label={`${resume.variantName} resume, editable`}
+        className="resume-page--editable"
+        onFit={onFit}
+        renderColumn={(sections, column) => (
+          <SortableContext
+            items={sections.map((s) => dragId({ kind: 'section', id: s.id }))}
+            strategy={verticalListSortingStrategy}
+          >
+            {sections.map((section) => (
+              <CanvasSection
+                key={section.id}
+                section={section}
+                column={column}
+                bullets={bullets}
+                actions={actions}
+                onHideSection={hideSection}
+                onHideItem={hideItem}
+                onMoveToColumn={twoColumns ? moveToColumn : undefined}
+              />
+            ))}
+            {resume.sections.length === 0 && column === 'main' && (
+              <p className="canvas-empty">
+                Everything is hidden. Bring content back from the shelf.
+              </p>
+            )}
+            {twoColumns && sections.length === 0 && resume.sections.length > 0 && (
+              <p className="canvas-empty canvas-empty--column">
+                {column === 'side' ? 'Sidebar is empty' : 'Main column is empty'}
+              </p>
+            )}
+          </SortableContext>
         )}
-      </article>
+      />
     </DndContext>
   )
 }
 
 interface SectionProps {
   section: ResolvedSection
+  column: Column
   bullets: Map<Id, Bullet>
   actions: BulletActions
   onHideSection: (id: Id) => void
   onHideItem: (id: Id) => void
+  /** Set in the two-column layout. */
+  onMoveToColumn?: ((id: Id, column: Column) => void) | undefined
 }
 
-function CanvasSection({ section, bullets, actions, onHideSection, onHideItem }: SectionProps) {
+function CanvasSection({
+  section,
+  column,
+  bullets,
+  actions,
+  onHideSection,
+  onHideItem,
+  onMoveToColumn,
+}: SectionProps) {
+  const target: Column = column === 'side' ? 'main' : 'side'
   return (
     <SortableBlock
       as="section"
       className="resume-section"
-      dragRef={{ kind: 'section', id: section.id, parentId: 'root' }}
+      dragRef={{ kind: 'section', id: section.id, parentId: column }}
       label={section.title}
       controls={
-        <button
-          type="button"
-          className="canvas-tool"
-          aria-label={`Hide section from this version: ${section.title}`}
-          onClick={() => onHideSection(section.id)}
-        >
-          Hide
-        </button>
+        <>
+          <button
+            type="button"
+            className="canvas-tool"
+            aria-label={`Hide section from this version: ${section.title}`}
+            onClick={() => onHideSection(section.id)}
+          >
+            Hide
+          </button>
+          {onMoveToColumn && (
+            <button
+              type="button"
+              className="canvas-tool"
+              aria-label={`Move ${section.title} to the ${target === 'side' ? 'sidebar' : 'main column'}`}
+              onClick={() => onMoveToColumn(section.id, target)}
+            >
+              {target === 'side' ? 'To sidebar' : 'To main'}
+            </button>
+          )}
+        </>
       }
     >
       <h3 className="resume-section__title">{section.title}</h3>

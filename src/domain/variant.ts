@@ -1,4 +1,5 @@
 import { createId } from '../shared/lib'
+import { DEFAULT_STYLE, type VariantStyle } from './style'
 import type {
   Bullet,
   BulletSelection,
@@ -42,18 +43,20 @@ export interface CreateVariantOptions {
   tone: Tone
   id?: Id
   now?: Date
+  style?: VariantStyle
 }
 
 /** Creates a variant that includes everything in the master, using tone-matched phrasings. */
 export function createVariantFromMaster(
   master: MasterResume,
-  { name, tone, id = createId(), now = new Date() }: CreateVariantOptions,
+  { name, tone, id = createId(), now = new Date(), style = DEFAULT_STYLE }: CreateVariantOptions,
 ): ResumeVariant {
   const timestamp = now.toISOString()
   return {
     id,
     name,
     tone,
+    style: { ...style },
     sections: master.sections.map((s) => selectSection(s, tone, true)),
     createdAt: timestamp,
     updatedAt: timestamp,

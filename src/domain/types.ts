@@ -6,6 +6,8 @@
  * and any variant-only text overrides. Editing the master flows into every variant automatically.
  */
 
+import type { Column, VariantStyle } from './style'
+
 export type Id = string
 
 export const TONES = ['neutral', 'finance', 'tech', 'consulting', 'academic'] as const
@@ -99,6 +101,8 @@ export interface SectionSelection {
   sectionId: Id
   included: boolean
   titleOverride?: string | undefined
+  /** Column in the two-column layout; when unset, a default based on the section type is used. */
+  column?: Column | undefined
   /** Ordered: array order is display order. */
   items: ItemSelection[]
 }
@@ -107,6 +111,8 @@ export interface ResumeVariant {
   id: Id
   name: string
   tone: Tone
+  /** Look and layout of this version. */
+  style: VariantStyle
   /** Ordered: array order is display order. */
   sections: SectionSelection[]
   createdAt: string
@@ -145,6 +151,8 @@ export interface ResolvedSection {
   id: Id
   type: SectionType
   title: string
+  /** Where the section goes in the two-column layout (ignored in the single-column layout). */
+  column: Column
   items: ResolvedItem[]
 }
 
@@ -152,6 +160,7 @@ export interface ResolvedResume {
   variantId: Id
   variantName: string
   tone: Tone
+  style: VariantStyle
   profile: Profile
   sections: ResolvedSection[]
 }

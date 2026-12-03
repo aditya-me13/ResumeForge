@@ -179,3 +179,17 @@
   color: var(--color-muted);
   font-size: 0.75rem;
 }
+
+/* Two columns: tools for the main column sit in the right margin, clear of the sidebar text. */
+.resume-page__column--main .canvas-block__tools {
+  right: auto;
+  left: calc(100% + 4px);
+}
+
+.canvas-empty--column {
+  margin: 0;
+  padding: 0.75rem;
+  font-size: 0.75rem;
+  border: 1px dashed #d5d9de;
+  border-radius: 4px;
+}

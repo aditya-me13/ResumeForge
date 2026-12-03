@@ -1,3 +1,5 @@
+import { sectionColumn } from './layout'
+import { normalizeStyle } from './style'
 import type {
   Bullet,
   BulletSelection,
@@ -95,6 +97,7 @@ export function resolveVariant(master: MasterResume, variant: ResumeVariant): Re
         id: section.id,
         type: section.type,
         title: sectionSel.titleOverride?.trim() || section.title,
+        column: sectionColumn(sectionSel, section.type),
         items,
       })
     }
@@ -111,6 +114,7 @@ export function resolveVariant(master: MasterResume, variant: ResumeVariant): Re
       variantId: variant.id,
       variantName: variant.name,
       tone: variant.tone,
+      style: normalizeStyle(variant.style),
       profile: master.profile,
       sections,
     },

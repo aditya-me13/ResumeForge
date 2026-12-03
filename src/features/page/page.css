@@ -1,0 +1,183 @@
+/*
+ * The resume page. Every measurement comes from CSS variables set by pageCssVariables(), which
+ * are derived from the same theme tokens the PDF uses.
+ */
+.resume-page {
+  --page-text: #1a1a1a;
+  --page-muted: #555;
+
+  width: min(100%, var(--page-width, 210mm));
+  min-height: var(--page-height, 297mm);
+  margin: 0 auto;
+  padding: var(--page-margin-y, 16mm) var(--page-margin-x, 18mm);
+  color: var(--page-text);
+  font-family: var(--page-font-body);
+  font-size: var(--page-size-base, 10.5pt);
+  line-height: var(--page-line-height, 1.35);
+  background: #fff;
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.08),
+    0 8px 24px rgb(0 0 0 / 0.06);
+}
+
+.resume-page__body {
+  position: relative;
+}
+
+/* ---- Header ---- */
+
+.resume-page__header {
+  margin-bottom: var(--page-gap-section);
+}
+
+.resume-page--header-center .resume-page__header {
+  text-align: center;
+}
+
+.resume-page__name {
+  margin: 0;
+  color: var(--page-accent);
+  font-family: var(--page-font-heading);
+  font-size: var(--page-size-name);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+}
+
+.resume-page__headline {
+  margin: 2pt 0 0;
+  color: var(--page-muted);
+  font-style: italic;
+}
+
+.resume-page__contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2pt 12pt;
+  margin: 4pt 0 0;
+  font-size: var(--page-size-small);
+}
+
+.resume-page--header-center .resume-page__contact {
+  justify-content: center;
+}
+
+.resume-page__contact a {
+  color: inherit;
+}
+
+/* ---- Two-column layout ---- */
+
+.resume-page__columns {
+  display: grid;
+  grid-template-columns: var(--page-sidebar, 33%) minmax(0, 1fr);
+  gap: 0 7mm;
+  align-items: start;
+}
+
+.resume-page__column > .resume-section:first-child,
+.resume-page__column > .canvas-block:first-child {
+  margin-top: 0;
+}
+
+.resume-page__column--side {
+  min-height: 2em;
+  padding-right: 5mm;
+  border-right: 1px solid #e2e4e8;
+}
+
+.resume-page__column--side .resume-item__row {
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ---- Sections ---- */
+
+.resume-section {
+  margin-top: var(--page-gap-section);
+}
+
+.resume-section__title {
+  margin: 0 0 4pt;
+  color: var(--page-accent);
+  font-family: var(--page-font-heading);
+  font-size: var(--page-size-title);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.resume-page--title-rule .resume-section__title {
+  padding-bottom: 2pt;
+  border-bottom: 1px solid currentColor;
+}
+
+.resume-page--title-bar .resume-section__title {
+  padding-left: 6pt;
+  border-left: 3px solid currentColor;
+}
+
+.resume-page--title-plain .resume-section__title {
+  color: var(--page-muted);
+  font-size: var(--page-size-small);
+  letter-spacing: 0.14em;
+}
+
+/* ---- Items ---- */
+
+.resume-item {
+  margin-bottom: var(--page-gap-item);
+}
+
+.resume-item__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12pt;
+}
+
+.resume-item__row--sub {
+  color: var(--page-muted);
+  font-style: italic;
+}
+
+.resume-item__heading {
+  font-weight: 700;
+}
+
+.resume-item__dates {
+  white-space: nowrap;
+}
+
+.resume-item__bullets {
+  margin: 2pt 0 0;
+  padding-left: 14pt;
+}
+
+.resume-item__bullets li + li {
+  margin-top: var(--page-gap-bullet);
+}
+
+.resume-item__summary,
+.resume-item__skills {
+  margin: 0 0 3pt;
+}
+
+/* ---- Page breaks (screen only) ---- */
+
+.resume-page__break {
+  position: absolute;
+  right: calc(-1 * var(--page-margin-x));
+  left: calc(-1 * var(--page-margin-x));
+  border-top: 1px dashed #d9534f;
+  pointer-events: none;
+}
+
+.resume-page__break span {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  color: #b3312c;
+  font:
+    600 9px/1 system-ui,
+    sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
