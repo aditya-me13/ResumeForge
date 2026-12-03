@@ -3,6 +3,21 @@
 All notable changes to this project are documented here.
 Versions follow `vA.B.C`: A = major or breaking, B = feature, C = bug fix (see CONTRIBUTING.md).
 
+## [v0.4.0] - 2026-12-04
+
+### Added
+
+- Import your existing resume from PDF, DOCX, PPTX or pasted text. Files are read in your browser and never uploaded.
+- PDF import keeps reading order, keeps right-aligned dates with their role, and reads two-column layouts column by column. Scanned PDFs are detected.
+- Recognises name, contact details, section headings, roles/degrees with dates, company and location, bullets (including wrapped lines) and skill categories.
+- Review screen: every line shows what it was recognised as, uncertain lines are highlighted, any line can be corrected, and a live preview updates as you fix things.
+- Imported resumes become your master with a "General" version; importing can be undone.
+- Banner and "Import resume" button to replace the built-in sample.
+
+### Changed
+
+- Architecture decisions recorded: TypeScript in the browser with an optional Python backend later (ADR 0002), client-side import with review (ADR 0003).
+
 ## [v0.3.0] - 2026-12-04
 
 ### Added
