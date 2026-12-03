@@ -1,5 +1,6 @@
 import { err, ok, type Result } from '../shared/lib'
 import { SAMPLE_MASTER } from './sampleMaster'
+import { applyPreset } from './presets'
 import { WorkspaceSchema } from './schema'
 import type { Id, MasterResume, ResumeVariant, Workspace } from './types'
 import { createVariantFromMaster, syncVariant } from './variant'
@@ -118,10 +119,13 @@ export const SAMPLE_VARIANT_PREFIX = 'sample-'
 export const isSampleWorkspace = (workspace: Workspace): boolean =>
   workspace.variants.some((v) => v.id.startsWith(SAMPLE_VARIANT_PREFIX))
 
-/** The fictional sample with Balanced, Finance and Tech variants, for demos and onboarding. */
+/**
+ * The fictional sample with Balanced, Finance and Tech variants, for demos and onboarding. Each
+ * variant starts from the sector preset for its tone.
+ */
 export function createSampleWorkspace(now = new Date()): Workspace {
   const master = structuredClone(SAMPLE_MASTER)
-  const variants = [
+  const presetVariants = [
     createVariantFromMaster(master, {
       name: 'Balanced',
       tone: 'neutral',
@@ -141,6 +145,7 @@ export function createSampleWorkspace(now = new Date()): Workspace {
       now,
     }),
   ]
+  const variants = presetVariants.map((v) => applyPreset(master, v, v.tone))
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     master,

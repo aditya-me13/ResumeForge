@@ -159,3 +159,33 @@ describe('adding and removing versions', () => {
     expect(removeVariantFromWorkspace(workspace, 'nope')).toBe(workspace)
   })
 })
+
+describe('styles in stored data', () => {
+  it('loads versions saved before styles existed with the default style', () => {
+    const old = roundTrip(createSampleWorkspace(FIXED_NOW)) as { variants: { style?: unknown }[] }
+    for (const v of old.variants) delete v.style
+    const workspace = unwrap(parseWorkspace(old))
+    expect(workspace.variants.every((v) => v.style.theme === 'classic')).toBe(true)
+  })
+
+  it('replaces unknown style values without rejecting the workspace', () => {
+    const data = roundTrip(createSampleWorkspace(FIXED_NOW)) as {
+      variants: { style: Record<string, unknown>; sections: { column?: unknown }[] }[]
+    }
+    const first = data.variants[0]
+    if (first) {
+      first.style = { ...first.style, theme: 'neon', fontScale: 9 }
+      const section = first.sections[0]
+      if (section) section.column = 'floating'
+    }
+    const workspace = unwrap(parseWorkspace(data))
+    expect(workspace.variants[0]?.style).toMatchObject({ theme: 'classic', fontScale: 1.15 })
+    expect(workspace.variants[0]?.sections[0]?.column).toBeUndefined()
+  })
+
+  it('starts the sample versions from their sector presets', () => {
+    const workspace = createSampleWorkspace(FIXED_NOW)
+    const themes = Object.fromEntries(workspace.variants.map((v) => [v.tone, v.style.theme]))
+    expect(themes).toEqual({ neutral: 'classic', finance: 'classic', tech: 'modern' })
+  })
+})
