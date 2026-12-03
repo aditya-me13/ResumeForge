@@ -63,6 +63,24 @@ body {
   border-top: 1px solid #e3e6ea;
 }
 
+.app__footer-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.backup-reminder {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.backup-reminder--warn output {
+  color: #8a5a00;
+  font-weight: 600;
+}
+
 .variant-switcher {
   display: inline-flex;
   margin: 0;
@@ -281,6 +299,15 @@ body {
 .recovery h2 {
   margin-top: 0;
   color: #a4161a;
+}
+
+.recovery__detail {
+  padding: 0.5rem 0.75rem;
+  color: var(--color-muted);
+  font-family: ui-monospace, monospace;
+  font-size: 0.8125rem;
+  background: #f6f8fa;
+  border-radius: 6px;
 }
 
 .recovery__actions {

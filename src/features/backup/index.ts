@@ -1,3 +1,6 @@
 export { BackupControls } from './BackupControls'
 export { backupFileName, readBackup, serializeBackup } from './backupFile'
 export { RecoveryNotice } from './RecoveryNotice'
+export { BackupReminderNotice } from './BackupReminderNotice'
+export { backupReminder, BACKUP_WARN_DAYS, type BackupReminder } from './reminder'
+export { exportBackup, useLastBackupAt } from './useBackupLog'

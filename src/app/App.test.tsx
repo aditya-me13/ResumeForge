@@ -103,6 +103,7 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Robin Ray' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'General' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.queryByText(/looking at a sample resume/)).not.toBeInTheDocument()
+    expect(screen.getByText(/No backup yet/)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
     expect(screen.getByRole('heading', { name: 'Alex Morgan' })).toBeInTheDocument()

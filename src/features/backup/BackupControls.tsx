@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import type { Workspace } from '../../domain'
-import { downloadTextFile } from '../../shared/lib'
-import { backupFileName, readBackup, serializeBackup } from './backupFile'
+import { readBackup } from './backupFile'
+import { exportBackup as downloadBackup } from './useBackupLog'
 
 interface BackupControlsProps {
   workspace: Workspace
@@ -15,7 +15,7 @@ export function BackupControls({ workspace, onRestore }: BackupControlsProps) {
   const [message, setMessage] = useState<Message>()
 
   const exportBackup = () => {
-    downloadTextFile(backupFileName(), serializeBackup(workspace))
+    downloadBackup(workspace)
     setMessage({ kind: 'success', text: 'Backup downloaded.' })
   }
 

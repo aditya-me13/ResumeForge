@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { createWorkspaceFromMaster, isSampleWorkspace } from '../domain'
-import { RecoveryNotice } from '../features/backup'
+import { BackupReminderNotice, RecoveryNotice } from '../features/backup'
 import { ImportScreen } from '../features/import'
 import { VariantSwitcher } from '../features/preview'
 import { APP_NAME, APP_VERSION, formatVersion } from '../shared/config'
 import { useWorkspace } from '../store'
+import { CrashNotice } from './CrashNotice'
 import { EditorScreen } from './EditorScreen'
+import { ErrorBoundary } from './ErrorBoundary'
 import { SaveStatus, Toolbar } from './Toolbar'
 
 type View = 'editor' | 'import'
@@ -28,14 +30,25 @@ export function App() {
         )}
       </header>
       <main className="app__main">
-        <MainContent view={view} onViewChange={setView} />
+        <ErrorBoundary key={view} fallback={CrashNotice}>
+          <MainContent view={view} onViewChange={setView} />
+        </ErrorBoundary>
       </main>
       <footer className="app__footer">
         <span>{formatVersion(APP_VERSION)}</span>
-        <SaveStatus />
+        <span className="app__footer-status">
+          {status === 'ready' && <FooterBackupReminder />}
+          <SaveStatus />
+        </span>
       </footer>
     </div>
   )
+}
+
+function FooterBackupReminder() {
+  const workspace = useWorkspace((s) => s.workspace)
+  const hasOwnData = useWorkspace((s) => !isSampleWorkspace(s.workspace))
+  return <BackupReminderNotice workspace={workspace} hasOwnData={hasOwnData} />
 }
 
 function HeaderControls({ onImport }: { onImport: () => void }) {
