@@ -9,6 +9,8 @@
 2. Make **at least 2–3 logical commits** per pull request, each a reviewable step
    (for example: implementation → tests → version bump). CI fails a PR with fewer than 2 commits.
 3. Open a pull request against `main` using the template. CI must be green before merge.
+   If a feature depends on an unmerged PR, branch from it and target that branch (a stacked PR);
+   GitHub retargets it to `main` when the first PR merges.
 
 ## Commit messages
 
