@@ -5,7 +5,7 @@ drag-and-drop, grid-based editor, then download a professional, ATS-readable PDF
 
 > Status: early development (`v0.x`). See [CHANGELOG.md](CHANGELOG.md).
 
-**Available now:** import your resume (PDF, DOCX, PPTX or pasted text) with a review screen, edit the master resume (including alternative wordings per tone), switch between tailored versions, show, hide and reorder sections, autosave in your browser, undo/redo, and backup/restore.
+**Available now:** import your resume (PDF, DOCX, PPTX or pasted text) with a review screen, edit the master resume (including alternative wordings per tone), create and manage tailored versions, drag, hide, reword and edit content per version on the page, autosave in your browser, undo/redo, and backup/restore.
 
 ## Planned features (MVP)
 
@@ -48,7 +48,7 @@ src/
   domain/     Framework-free core: types, resolveVariant, variant operations, schema and migrations
   store/      Workspace store (zustand): undo/redo, hydration, autosave
   features/   Feature modules, each with an index.ts public API:
-              import (extractors + structurer + review UI), master-editor, preview, outline, backup
+              import (extractors + structurer + review UI), master-editor, canvas (drag and drop + shelf), versions, preview, backup
   shared/     Framework-free utilities, config and storage adapters (IndexedDB)
   styles/     Global styles and design tokens
 scripts/      Repository tooling (policy checks)
