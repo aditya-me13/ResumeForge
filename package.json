@@ -1,7 +1,7 @@
 {
   "name": "resumeforge",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Drag-and-drop resume tailoring tool: one master resume, many sector-specific variants.",
   "type": "module",
   "engines": {
@@ -23,9 +23,11 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "idb-keyval": "^6.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
@@ -37,6 +39,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/coverage-v8": "^5.1.2",
+    "fake-indexeddb": "^6.2.8",
     "husky": "^9.1.7",
     "jsdom": "^29.1.1",
     "lint-staged": "^17.6.3",

@@ -3,6 +3,22 @@
 All notable changes to this project are documented here.
 Versions follow `vA.B.C`: A = major or breaking, B = feature, C = bug fix (see CONTRIBUTING.md).
 
+## [v0.3.0] - 2026-12-04
+
+### Added
+
+- Your work is saved automatically in this browser (IndexedDB) and survives reloads; the app asks the browser to keep the data persistent.
+- Undo and redo for edits (buttons and Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z, Ctrl+Y).
+- Export the whole workspace as a backup file and restore it later (validated, upgraded if older, undoable).
+- Recovery screen if saved data cannot be read: nothing is overwritten until you download it or start fresh.
+- Sections panel to show, hide and reorder sections of the active version.
+- Save status in the footer.
+
+### Changed
+
+- Every merge to main now tags the version and publishes a GitHub release automatically.
+- Pull requests must bump the version by exactly one level and add a changelog entry.
+
 ## [v0.2.0] - 2026-12-03
 
 ### Added

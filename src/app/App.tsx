@@ -1,18 +1,12 @@
-import { useMemo, useState } from 'react'
-import { createSampleWorkspace, resolveVariant } from '../domain'
-import { ResumePreview, VariantSwitcher } from '../features/preview'
+import { RecoveryNotice } from '../features/backup'
+import { VariantSwitcher } from '../features/preview'
 import { APP_NAME, APP_VERSION, formatVersion } from '../shared/config'
+import { useWorkspace } from '../store'
+import { EditorScreen } from './EditorScreen'
+import { SaveStatus, Toolbar } from './Toolbar'
 
 export function App() {
-  // Temporary in-memory sample until the persistent workspace store lands.
-  const [workspace] = useState(() => createSampleWorkspace())
-  const [activeId, setActiveId] = useState(workspace.activeVariantId)
-
-  const activeVariant = workspace.variants.find((v) => v.id === activeId)
-  const resolved = useMemo(
-    () => (activeVariant ? resolveVariant(workspace.master, activeVariant).resume : undefined),
-    [workspace.master, activeVariant],
-  )
+  const status = useWorkspace((s) => s.status)
 
   return (
     <div className="app">
@@ -23,13 +17,44 @@ export function App() {
             One master resume. Many tailored versions. Drag, tweak, download.
           </p>
         </div>
-        <VariantSwitcher variants={workspace.variants} activeId={activeId} onSelect={setActiveId} />
+        {status === 'ready' && <HeaderControls />}
       </header>
-      <main className="app__main">{resolved && <ResumePreview resume={resolved} />}</main>
+      <main className="app__main">
+        <MainContent />
+      </main>
       <footer className="app__footer">
         <span>{formatVersion(APP_VERSION)}</span>
-        <span>Your data stays in this browser.</span>
+        <SaveStatus />
       </footer>
     </div>
   )
+}
+
+function HeaderControls() {
+  const variants = useWorkspace((s) => s.workspace.variants)
+  const activeId = useWorkspace((s) => s.workspace.activeVariantId)
+  const setActiveVariant = useWorkspace((s) => s.setActiveVariant)
+
+  return (
+    <div className="app__controls">
+      <VariantSwitcher variants={variants} activeId={activeId} onSelect={setActiveVariant} />
+      <Toolbar />
+    </div>
+  )
+}
+
+function MainContent() {
+  const status = useWorkspace((s) => s.status)
+  const loadError = useWorkspace((s) => s.loadError)
+  const rawData = useWorkspace((s) => s.rawData)
+  const startFresh = useWorkspace((s) => s.startFresh)
+
+  switch (status) {
+    case 'loading':
+      return <p className="empty-state">Loading your workspace…</p>
+    case 'recovery':
+      return <RecoveryNotice error={loadError} rawData={rawData} onStartFresh={startFresh} />
+    case 'ready':
+      return <EditorScreen />
+  }
 }
