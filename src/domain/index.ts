@@ -16,7 +16,9 @@ export {
   MIGRATIONS,
   createEmptyWorkspace,
   createSampleWorkspace,
+  addVariantToWorkspace,
   createWorkspaceFromMaster,
+  removeVariantFromWorkspace,
   isSampleWorkspace,
   normalizeWorkspace,
   parseWorkspace,
@@ -25,7 +27,20 @@ export {
   type WorkspaceError,
   type WorkspaceErrorCode,
 } from './workspace'
-export { moveInArray, moveSection, renameVariant, setSectionIncluded } from './variantEdits'
+export {
+  moveInArray,
+  moveSection,
+  moveVariantBullet,
+  moveVariantItem,
+  renameVariant,
+  setBulletIncluded,
+  setBulletOverride,
+  setBulletPhrasing,
+  setItemIncluded,
+  setSectionIncluded,
+  setVariantTone,
+} from './variantEdits'
+export { collectShelf, type ShelfEntry } from './shelf'
 export {
   SECTION_TITLES,
   addBullet,

@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import type { Result } from '../shared/lib'
 import { FIXED_NOW } from './testing/fixtures'
 import { SAMPLE_MASTER } from './sampleMaster'
+import type { ResumeVariant } from './types'
 import {
+  addVariantToWorkspace,
+  removeVariantFromWorkspace,
   CURRENT_SCHEMA_VERSION,
   createEmptyWorkspace,
   createSampleWorkspace,
@@ -123,5 +126,36 @@ describe('createWorkspaceFromMaster', () => {
   it('is not mistaken for the sample workspace', () => {
     expect(isSampleWorkspace(createWorkspaceFromMaster(SAMPLE_MASTER))).toBe(false)
     expect(isSampleWorkspace(createSampleWorkspace())).toBe(true)
+  })
+})
+
+describe('adding and removing versions', () => {
+  it('adds a version and activates it', () => {
+    const workspace = createSampleWorkspace(FIXED_NOW)
+    const extra = { ...workspace.variants[0], id: 'v-new', name: 'Consulting' } as ResumeVariant
+    const next = addVariantToWorkspace(workspace, extra)
+    expect(next.variants).toHaveLength(4)
+    expect(next.activeVariantId).toBe('v-new')
+  })
+
+  it('removes a version and activates its neighbour', () => {
+    const workspace = { ...createSampleWorkspace(FIXED_NOW), activeVariantId: 'sample-tech' }
+    const next = removeVariantFromWorkspace(workspace, 'sample-tech')
+    expect(next.variants.map((v) => v.id)).toEqual(['sample-balanced', 'sample-finance'])
+    expect(next.activeVariantId).toBe('sample-finance')
+  })
+
+  it('keeps the active version when removing another', () => {
+    const workspace = createSampleWorkspace(FIXED_NOW)
+    expect(removeVariantFromWorkspace(workspace, 'sample-tech').activeVariantId).toBe(
+      'sample-balanced',
+    )
+  })
+
+  it('never removes the last version or unknown ids', () => {
+    const single = createWorkspaceFromMaster(SAMPLE_MASTER, FIXED_NOW)
+    expect(removeVariantFromWorkspace(single, single.variants[0]?.id ?? '')).toBe(single)
+    const workspace = createSampleWorkspace(FIXED_NOW)
+    expect(removeVariantFromWorkspace(workspace, 'nope')).toBe(workspace)
   })
 })

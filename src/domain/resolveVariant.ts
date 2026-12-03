@@ -29,7 +29,9 @@ function resolveBullet(bullet: Bullet, selection: BulletSelection): ResolvedBull
 
   const phrasing =
     bullet.phrasings.find((p) => p.id === selection.phrasingId) ?? bullet.phrasings[0]
-  return phrasing ? { id: bullet.id, text: phrasing.text, isOverridden: false } : undefined
+  return phrasing
+    ? { id: bullet.id, text: phrasing.text, isOverridden: false, phrasingId: phrasing.id }
+    : undefined
 }
 
 /**

@@ -1,7 +1,7 @@
 import { err, ok, type Result } from '../shared/lib'
 import { SAMPLE_MASTER } from './sampleMaster'
 import { WorkspaceSchema } from './schema'
-import type { MasterResume, Workspace } from './types'
+import type { Id, MasterResume, ResumeVariant, Workspace } from './types'
 import { createVariantFromMaster, syncVariant } from './variant'
 
 /** Bump when the persisted shape changes, and add a migration from the previous version. */
@@ -147,4 +147,22 @@ export function createSampleWorkspace(now = new Date()): Workspace {
     variants,
     activeVariantId: variants[0]?.id,
   }
+}
+
+/** Adds a version and makes it the active one. */
+export function addVariantToWorkspace(workspace: Workspace, variant: ResumeVariant): Workspace {
+  return { ...workspace, variants: [...workspace.variants, variant], activeVariantId: variant.id }
+}
+
+/** Removes a version; the last remaining version cannot be removed. */
+export function removeVariantFromWorkspace(workspace: Workspace, variantId: Id): Workspace {
+  if (workspace.variants.length <= 1) return workspace
+  const index = workspace.variants.findIndex((v) => v.id === variantId)
+  if (index === -1) return workspace
+  const variants = workspace.variants.filter((v) => v.id !== variantId)
+  const activeVariantId =
+    workspace.activeVariantId === variantId
+      ? variants[Math.min(index, variants.length - 1)]?.id
+      : workspace.activeVariantId
+  return { ...workspace, variants, activeVariantId }
 }
