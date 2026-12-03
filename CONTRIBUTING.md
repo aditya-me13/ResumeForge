@@ -31,7 +31,9 @@ Every merged pull request bumps exactly one level:
 | **C** | Bug fix only                                                              | `v1.4.2 → v1.4.3` |
 
 The final commit of each PR updates `package.json` (`npm version <major|minor|patch> --no-git-tag-version`)
-and adds a `CHANGELOG.md` entry. After merge, `main` is tagged `vA.B.C`.
+and adds a `## [vA.B.C] - date` section to `CHANGELOG.md`. CI rejects a PR whose version is not exactly
+one step up or has no changelog section. After merge, the Release workflow tags `vA.B.C` and publishes a
+GitHub release with that changelog section as notes.
 
 ## Rules
 
