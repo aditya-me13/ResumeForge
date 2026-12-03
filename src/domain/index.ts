@@ -15,6 +15,8 @@ export {
   MIGRATIONS,
   createEmptyWorkspace,
   createSampleWorkspace,
+  createWorkspaceFromMaster,
+  isSampleWorkspace,
   normalizeWorkspace,
   parseWorkspace,
   type Migration,

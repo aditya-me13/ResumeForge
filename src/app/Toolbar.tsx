@@ -3,7 +3,7 @@ import { selectCanRedo, selectCanUndo, useUndoRedoShortcuts, useWorkspace } from
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' })
 
-export function Toolbar() {
+export function Toolbar({ onImport }: { onImport: () => void }) {
   useUndoRedoShortcuts()
   const workspace = useWorkspace((s) => s.workspace)
   const canUndo = useWorkspace(selectCanUndo)
@@ -14,6 +14,10 @@ export function Toolbar() {
 
   return (
     <div className="toolbar" role="toolbar" aria-label="Workspace">
+      <button type="button" className="button button--primary" onClick={onImport}>
+        Import resume
+      </button>
+      <span className="toolbar__divider" aria-hidden="true" />
       <button type="button" className="button" onClick={undo} disabled={!canUndo}>
         Undo
       </button>

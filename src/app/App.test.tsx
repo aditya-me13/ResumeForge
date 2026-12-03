@@ -61,6 +61,25 @@ describe('App', () => {
     expect(sectionTitles()).toContain('Projects')
   })
 
+  it('imports a pasted resume, replacing the sample, and can undo it', async () => {
+    await renderWithStore(<App />)
+    expect(screen.getByText(/looking at a sample resume/)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Import my resume' }))
+    fireEvent.change(screen.getByLabelText('Or paste the text of your resume'), {
+      target: { value: 'Robin Ray\nrobin@ray.dev\nSKILLS\nTools: Figma, Notion' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Use pasted text' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Use this resume' }))
+
+    expect(screen.getByRole('heading', { name: 'Robin Ray' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'General' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByText(/looking at a sample resume/)).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(screen.getByRole('heading', { name: 'Alex Morgan' })).toBeInTheDocument()
+  })
+
   it('shows the recovery screen for unreadable saved data', async () => {
     await renderWithStore(<App />, { adapter: createMemoryAdapter({ schemaVersion: 1 }) })
     expect(
