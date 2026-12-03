@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { Result } from '../shared/lib'
 import { FIXED_NOW } from './testing/fixtures'
+import { SAMPLE_MASTER } from './sampleMaster'
 import {
   CURRENT_SCHEMA_VERSION,
   createEmptyWorkspace,
   createSampleWorkspace,
+  createWorkspaceFromMaster,
+  isSampleWorkspace,
   parseWorkspace,
 } from './workspace'
 
@@ -105,5 +108,20 @@ describe('workspace factories', () => {
     const workspace = createSampleWorkspace(FIXED_NOW)
     expect(workspace.variants.map((v) => v.tone)).toEqual(['neutral', 'finance', 'tech'])
     expect(workspace.activeVariantId).toBe('sample-balanced')
+  })
+})
+
+describe('createWorkspaceFromMaster', () => {
+  it('wraps a master with one active general version', () => {
+    const workspace = createWorkspaceFromMaster(SAMPLE_MASTER, FIXED_NOW)
+    expect(workspace.variants).toHaveLength(1)
+    expect(workspace.variants[0]).toMatchObject({ name: 'General', tone: 'neutral' })
+    expect(workspace.activeVariantId).toBe(workspace.variants[0]?.id)
+    expect(unwrap(parseWorkspace(roundTrip(workspace)))).toEqual(workspace)
+  })
+
+  it('is not mistaken for the sample workspace', () => {
+    expect(isSampleWorkspace(createWorkspaceFromMaster(SAMPLE_MASTER))).toBe(false)
+    expect(isSampleWorkspace(createSampleWorkspace())).toBe(true)
   })
 })

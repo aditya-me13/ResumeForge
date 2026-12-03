@@ -101,6 +101,23 @@ export function createEmptyWorkspace(): Workspace {
   }
 }
 
+/** A fresh workspace around a master resume (e.g. an import), with one general version. */
+export function createWorkspaceFromMaster(master: MasterResume, now = new Date()): Workspace {
+  const variant = createVariantFromMaster(master, { name: 'General', tone: 'neutral', now })
+  return {
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    master,
+    variants: [variant],
+    activeVariantId: variant.id,
+  }
+}
+
+export const SAMPLE_VARIANT_PREFIX = 'sample-'
+
+/** True while the user is still looking at the built-in sample. */
+export const isSampleWorkspace = (workspace: Workspace): boolean =>
+  workspace.variants.some((v) => v.id.startsWith(SAMPLE_VARIANT_PREFIX))
+
 /** The fictional sample with Balanced, Finance and Tech variants, for demos and onboarding. */
 export function createSampleWorkspace(now = new Date()): Workspace {
   const master = structuredClone(SAMPLE_MASTER)
@@ -108,16 +125,21 @@ export function createSampleWorkspace(now = new Date()): Workspace {
     createVariantFromMaster(master, {
       name: 'Balanced',
       tone: 'neutral',
-      id: 'sample-balanced',
+      id: `${SAMPLE_VARIANT_PREFIX}balanced`,
       now,
     }),
     createVariantFromMaster(master, {
       name: 'Finance',
       tone: 'finance',
-      id: 'sample-finance',
+      id: `${SAMPLE_VARIANT_PREFIX}finance`,
       now,
     }),
-    createVariantFromMaster(master, { name: 'Tech', tone: 'tech', id: 'sample-tech', now }),
+    createVariantFromMaster(master, {
+      name: 'Tech',
+      tone: 'tech',
+      id: `${SAMPLE_VARIANT_PREFIX}tech`,
+      now,
+    }),
   ]
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
