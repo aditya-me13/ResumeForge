@@ -3,6 +3,13 @@
 All notable changes to this project are documented here.
 Versions follow `vA.B.C`: A = major or breaking, B = feature, C = bug fix (see CONTRIBUTING.md).
 
+## [v0.9.0] - 2026-12-04
+
+### Added
+
+- Backup reminder in the footer: shows when you last exported a backup, and nudges with an "Export backup now" button when there has never been one or the last is 14 or more days old. Hidden while the sample is shown.
+- Crash recovery: if a screen fails to render, a notice replaces it (instead of a blank page) with Download backup, Undo last change and Try again. Your data stays saved.
+
 ## [v0.8.1] - 2026-12-04
 
 ### Fixed
