@@ -7,6 +7,7 @@ export {
   pickPhrasingId,
   syncVariant,
   type CreateVariantOptions,
+  type SyncOptions,
 } from './variant'
 export { WorkspaceSchema } from './schema'
 export {
@@ -25,3 +26,26 @@ export {
   type WorkspaceErrorCode,
 } from './workspace'
 export { moveInArray, moveSection, renameVariant, setSectionIncluded } from './variantEdits'
+export {
+  SECTION_TITLES,
+  addBullet,
+  addItem,
+  addLink,
+  addPhrasing,
+  addSection,
+  moveBullet,
+  moveItem,
+  moveMasterSection,
+  removeBullet,
+  removeItem,
+  removeLink,
+  removePhrasing,
+  removeSection,
+  updateItem,
+  updateLink,
+  updatePhrasing,
+  updateProfile,
+  updateSection,
+  type ItemPatch,
+  type ProfilePatch,
+} from './masterEdits'

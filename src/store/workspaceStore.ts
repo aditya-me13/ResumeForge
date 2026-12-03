@@ -2,7 +2,9 @@ import { createStore, type StoreApi } from 'zustand/vanilla'
 import {
   createSampleWorkspace,
   parseWorkspace,
+  syncVariant,
   type Id,
+  type MasterResume,
   type ResumeVariant,
   type Workspace,
   type WorkspaceError,
@@ -30,6 +32,12 @@ export interface WorkspaceState {
   hydrate: () => Promise<void>
   setActiveVariant: (id: Id) => void
   updateVariant: (id: Id, update: (variant: ResumeVariant) => ResumeVariant) => void
+  /**
+   * Edits the master and reconciles every version: new content is included in the active
+   * version (shelved in the others), deleted content disappears, wordings follow each tone.
+   * Edits with the same `coalesceKey` in quick succession form one undo step (e.g. typing).
+   */
+  updateMaster: (update: (master: MasterResume) => MasterResume, coalesceKey?: string) => void
   replaceWorkspace: (workspace: Workspace) => void
   startFresh: () => void
   undo: () => void
@@ -44,19 +52,40 @@ export interface WorkspaceStoreOptions {
   adapter: StorageAdapter
   now?: () => Date
   historyLimit?: number
+  /** Edits with the same coalesce key within this window share one undo step. */
+  coalesceMs?: number
 }
 
 export function createWorkspaceStore({
   adapter,
   now = () => new Date(),
   historyLimit = 100,
+  coalesceMs = 1500,
 }: WorkspaceStoreOptions): WorkspaceStore {
   return createStore<WorkspaceState>()((set, get) => {
-    /** Applies an undoable change: current state goes onto the undo stack, redo is cleared. */
-    const commit = (next: Workspace) => {
+    let lastKey: string | undefined
+    let lastAt = 0
+
+    /**
+     * Applies an undoable change: current state goes onto the undo stack, redo is cleared.
+     * A change with the same coalesce key as the previous one, soon after it, replaces it instead.
+     */
+    const commit = (next: Workspace, coalesceKey?: string) => {
       const { workspace, past } = get()
       if (next === workspace) return
-      set({ workspace: next, past: [...past, workspace].slice(-historyLimit), future: [] })
+      const at = now().getTime()
+      const merge =
+        coalesceKey !== undefined && coalesceKey === lastKey && at - lastAt <= coalesceMs
+      lastKey = coalesceKey
+      lastAt = at
+      set({
+        workspace: next,
+        past: merge ? past : [...past, workspace].slice(-historyLimit),
+        future: [],
+      })
+    }
+    const breakCoalescing = () => {
+      lastKey = undefined
     }
 
     return {
@@ -110,6 +139,19 @@ export function createWorkspaceStore({
         if (changed) commit({ ...workspace, variants })
       },
 
+      updateMaster: (update, coalesceKey) => {
+        const { workspace } = get()
+        const master = update(workspace.master)
+        if (master === workspace.master) return
+        const variants = workspace.variants.map((v) =>
+          syncVariant(master, v, {
+            includeNew: v.id === workspace.activeVariantId,
+            preferTone: true,
+          }),
+        )
+        commit({ ...workspace, master, variants }, coalesceKey)
+      },
+
       replaceWorkspace: (next) => commit(next),
 
       startFresh: () =>
@@ -123,6 +165,7 @@ export function createWorkspaceStore({
         }),
 
       undo: () => {
+        breakCoalescing()
         const { past, future, workspace } = get()
         const previous = past.at(-1)
         if (!previous) return
@@ -130,6 +173,7 @@ export function createWorkspaceStore({
       },
 
       redo: () => {
+        breakCoalescing()
         const { past, future, workspace } = get()
         const [next, ...rest] = future
         if (!next) return

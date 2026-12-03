@@ -91,3 +91,38 @@ describe('syncVariant', () => {
     expect(resolveVariant(master, synced).diagnostics).toEqual({ missing: [], unplaced: [] })
   })
 })
+
+describe('syncVariant options', () => {
+  it('includes new master content when includeNew is set', () => {
+    const master = cloneMaster()
+    master.sections[1]?.items[0]?.bullets.push({
+      id: 'b-new',
+      phrasings: [{ id: 'b-new-p1', text: 'New' }],
+      tags: [],
+    })
+    const synced = syncVariant(master, makeVariant(), { includeNew: true })
+    expect(bulletSel(synced, 'sec-experience', 'item-northwind', 'b-new').included).toBe(true)
+  })
+
+  it('switches to a wording in the variant tone when preferTone is set', () => {
+    const master = cloneMaster()
+    const dashboard = master.sections[1]?.items[0]?.bullets[1]
+    dashboard?.phrasings.push({ id: 'dash-tech', text: 'Built a React dashboard', tone: 'tech' })
+
+    const tech = makeVariant('tech')
+    expect(syncVariant(master, tech).sections).toEqual(tech.sections)
+    const synced = syncVariant(master, tech, { preferTone: true })
+    expect(bulletSel(synced, 'sec-experience', 'item-northwind', 'b-nw-dashboard').phrasingId).toBe(
+      'dash-tech',
+    )
+  })
+
+  it('re-picks a wording when the chosen one was deleted', () => {
+    const v = makeVariant('finance')
+    bulletSel(v, 'sec-experience', 'item-contoso', 'b-co-pricing').phrasingId = 'gone'
+    const synced = syncVariant(SAMPLE_MASTER, v)
+    expect(bulletSel(synced, 'sec-experience', 'item-contoso', 'b-co-pricing').phrasingId).toBe(
+      'b-co-pricing-p2',
+    )
+  })
+})
