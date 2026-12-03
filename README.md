@@ -44,12 +44,18 @@ npm run dev     # http://localhost:5173
 src/
   app/        App shell and composition root
   domain/     Framework-free core: types, resolveVariant, variant operations, schema and migrations
+  store/      Workspace store (zustand): undo/redo, hydration, autosave
   features/   Feature modules (import, master, canvas, variants, theme, export), each with an index.ts public API
-  shared/     Framework-free utilities and config
+  shared/     Framework-free utilities, config and storage adapters (IndexedDB)
   styles/     Global styles and design tokens
 scripts/      Repository tooling (policy checks)
 docs/adr/     Architecture decision records
 ```
+
+## Releases
+
+Each merged PR bumps the version (`vA.B.C`: A major, B feature, C fix). The Release workflow then tags
+it and publishes a GitHub release from the matching `CHANGELOG.md` section.
 
 ## Deployment
 
