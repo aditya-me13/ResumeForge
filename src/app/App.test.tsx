@@ -80,6 +80,19 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Alex Morgan' })).toBeInTheDocument()
   })
 
+  it('edits content in the master and undoes typing in one step', async () => {
+    await renderWithStore(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Edit content' }))
+
+    const name = screen.getByLabelText('Full name')
+    fireEvent.change(name, { target: { value: 'Alex' } })
+    fireEvent.change(name, { target: { value: 'Alex Q' } })
+    expect(screen.getByRole('heading', { name: 'Alex Q' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(screen.getByRole('heading', { name: 'Alex Morgan' })).toBeInTheDocument()
+  })
+
   it('shows the recovery screen for unreadable saved data', async () => {
     await renderWithStore(<App />, { adapter: createMemoryAdapter({ schemaVersion: 1 }) })
     expect(
