@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 Versions follow `vA.B.C`: A = major or breaking, B = feature, C = bug fix (see CONTRIBUTING.md).
 
+## [v0.8.1] - 2026-12-04
+
+### Fixed
+
+- The fit meter no longer reads fuller in Arrange mode than in Edit content mode: per-bullet tools now float above the bullet instead of taking line width, so the editable page wraps lines like the preview and the PDF.
+
 ## [v0.8.0] - 2026-12-04
 
 ### Added
