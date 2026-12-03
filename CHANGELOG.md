@@ -3,6 +3,16 @@
 All notable changes to this project are documented here.
 Versions follow `vA.B.C`: A = major or breaking, B = feature, C = bug fix (see CONTRIBUTING.md).
 
+## [v0.5.0] - 2026-12-04
+
+### Added
+
+- Edit content mode: edit the master resume directly with the live preview alongside.
+- Profile and links; sections (rename, change type, reorder, remove, add); entries with fields that match the section (role/company, degree/school, category…); bullets (add, reorder, remove).
+- Alternative wordings per tone for any bullet (neutral, finance, tech, consulting, academic). Versions in that tone pick up the matching wording automatically.
+- Master edits flow into every version: new content is added to the current version and kept aside in the others; deleted content disappears everywhere.
+- Typing in a field is undone in one step instead of letter by letter.
+
 ## [v0.4.0] - 2026-12-04
 
 ### Added
