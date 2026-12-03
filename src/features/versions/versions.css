@@ -13,8 +13,13 @@
 
 .versions__fields {
   display: grid;
-  grid-template-columns: 1fr 8rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 7.5rem);
   gap: 0.5rem;
+}
+
+.versions__field input,
+.versions__field select {
+  min-width: 0;
 }
 
 .versions__field {

@@ -1,0 +1,181 @@
+.resume-page--editable {
+  position: relative;
+}
+
+.canvas-block {
+  position: relative;
+  border-radius: 4px;
+  outline: 1px solid transparent;
+  transition: outline-color 120ms ease;
+}
+
+.canvas-block:hover,
+.canvas-block:focus-within {
+  outline-color: #c6d9ec;
+}
+
+.canvas-block--dragging {
+  z-index: 2;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+  opacity: 0.95;
+}
+
+/* Tools float in the page margin to the left of each block and appear on hover/focus. */
+.canvas-block__tools {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 4px);
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.canvas-block:hover > .canvas-block__tools,
+.canvas-block:focus-within > .canvas-block__tools {
+  opacity: 1;
+}
+
+.canvas-block--bullet > .canvas-block__tools {
+  right: calc(100% + 18px);
+}
+
+.canvas-tool {
+  padding: 1px 5px;
+  color: #445;
+  font:
+    500 10px/1.6 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  background: #fff;
+  border: 1px solid #cfd5dc;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.canvas-tool:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.canvas-tool:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.canvas-tool--handle {
+  cursor: grab;
+  letter-spacing: -2px;
+  touch-action: none;
+}
+
+.canvas-tool--select {
+  max-width: 9rem;
+  padding: 0 2px;
+}
+
+/* Per-bullet tools sit after the text, visible on hover/focus. */
+.canvas-bullet__tools {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 6px;
+  vertical-align: middle;
+  opacity: 0;
+}
+
+.canvas-bullet:hover .canvas-bullet__tools,
+.canvas-bullet:focus-within .canvas-bullet__tools {
+  opacity: 1;
+}
+
+.canvas-badge {
+  margin-left: 6px;
+  padding: 0 5px;
+  color: #6b4e00;
+  font:
+    500 9px/1.7 system-ui,
+    sans-serif;
+  vertical-align: middle;
+  background: #fde9a8;
+  border-radius: 999px;
+}
+
+.canvas-edit {
+  display: grid;
+  gap: 4px;
+}
+
+.canvas-edit textarea {
+  width: 100%;
+  padding: 4px 6px;
+  font: inherit;
+  border: 1px solid var(--color-accent);
+  border-radius: 4px;
+  resize: vertical;
+  field-sizing: content;
+}
+
+.canvas-edit__actions {
+  display: flex;
+  gap: 4px;
+  font-family: system-ui, sans-serif;
+}
+
+.canvas-empty {
+  color: #888;
+  font-style: italic;
+  text-align: center;
+}
+
+/* Shelf panel */
+.shelf__empty {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+
+.shelf__list {
+  display: grid;
+  gap: 0.4rem;
+  max-height: 50vh;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.shelf__entry {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.5rem;
+  background: #f6f8fa;
+  border: 1px solid #e3e6ea;
+  border-radius: 6px;
+}
+
+.shelf__text {
+  display: grid;
+  min-width: 0;
+  font-size: 0.8125rem;
+}
+
+.shelf__kind {
+  color: var(--color-muted);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.shelf__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shelf__context {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}

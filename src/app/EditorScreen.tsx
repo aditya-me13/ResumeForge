@@ -1,21 +1,24 @@
 import { useMemo, useState } from 'react'
 import {
   addVariantToWorkspace,
+  collectShelf,
   createVariantFromMaster,
   forkVariant,
   isSampleWorkspace,
-  moveSection,
   removeVariantFromWorkspace,
   resolveVariant,
+  setBulletIncluded,
+  setItemIncluded,
   setSectionIncluded,
   setVariantTone,
   syncVariant,
   type MasterResume,
   type ResumeVariant,
+  type ShelfEntry,
   type Tone,
 } from '../domain'
+import { Shelf, VersionCanvas } from '../features/canvas'
 import { MasterEditor } from '../features/master-editor'
-import { SectionOutline } from '../features/outline'
 import { ResumePreview } from '../features/preview'
 import { VersionManager, type NewVersionSource } from '../features/versions'
 import { selectActiveVariant, useWorkspace } from '../store'
@@ -39,6 +42,7 @@ export function EditorScreen({ onImport }: { onImport: () => void }) {
     () => (variant ? resolveVariant(master, variant).resume : undefined),
     [master, variant],
   )
+  const shelf = useMemo(() => (variant ? collectShelf(master, variant) : []), [master, variant])
 
   if (!variant || !resolved) {
     return <p className="empty-state">No resume version yet.</p>
@@ -75,13 +79,9 @@ export function EditorScreen({ onImport }: { onImport: () => void }) {
             <>
               <VersionPanel master={master} variant={variant} />
               <hr className="editor__divider" />
-              <SectionOutline
-                master={master}
-                variant={variant}
-                onToggle={(id, included) =>
-                  updateVariant(variant.id, (v) => setSectionIncluded(v, id, included))
-                }
-                onMove={(id, to) => updateVariant(variant.id, (v) => moveSection(v, id, to))}
+              <Shelf
+                entries={shelf}
+                onShow={(entry) => updateVariant(variant.id, (v) => showEntry(v, entry))}
               />
             </>
           ) : (
@@ -89,11 +89,30 @@ export function EditorScreen({ onImport }: { onImport: () => void }) {
           )}
         </aside>
         <div className="editor__canvas">
-          <ResumePreview resume={resolved} />
+          {mode === 'arrange' ? (
+            <VersionCanvas
+              master={master}
+              resume={resolved}
+              onChange={(update) => updateVariant(variant.id, update)}
+            />
+          ) : (
+            <ResumePreview resume={resolved} />
+          )}
         </div>
       </div>
     </>
   )
+}
+
+function showEntry(variant: ResumeVariant, entry: ShelfEntry): ResumeVariant {
+  switch (entry.kind) {
+    case 'section':
+      return setSectionIncluded(variant, entry.id, true)
+    case 'item':
+      return setItemIncluded(variant, entry.id, true)
+    case 'bullet':
+      return setBulletIncluded(variant, entry.id, true)
+  }
 }
 
 function VersionPanel({ master, variant }: { master: MasterResume; variant: ResumeVariant }) {

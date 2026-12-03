@@ -1,5 +1,5 @@
 import type { ResolvedItem, ResolvedResume, ResolvedSection } from '../../domain'
-import './ResumePreview.css'
+import '../../styles/resume-page.css'
 
 interface ResumePreviewProps {
   resume: ResolvedResume
