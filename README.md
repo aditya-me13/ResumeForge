@@ -3,18 +3,30 @@
 Tailor one **master resume** into many **sector-specific versions** (finance, tech, balanced…) with a
 drag-and-drop, grid-based editor, then download a professional, ATS-readable PDF in one click.
 
-> Status: early development (`v0.x`). See [CHANGELOG.md](CHANGELOG.md).
+> Status: `v1` MVP. See [CHANGELOG.md](CHANGELOG.md).
 
-**Available now:** import your resume (PDF, DOCX, PPTX or pasted text) with a review screen, edit the master resume (including alternative wordings per tone), create and manage tailored versions, drag, hide, reword and edit content per version on the page, themes, two-column layout and sector presets, a one-page fit meter with fit-to-page, one-click text-based PDF download, autosave in your browser, undo/redo, and backup/restore.
+## Features
 
-## Planned features (MVP)
+- **Import** an existing resume (PDF, DOCX, PPTX or pasted text). It is parsed entirely in your browser, and a review screen lets you correct anything the parser got wrong.
+- **One master, many versions.** Edit content once in the master, including alternative wordings per tone (finance, tech, consulting, academic). Every version picks it up.
+- **Arrange each version on the page.** Drag sections, entries and bullets (mouse, touch or keyboard), hide anything, pick a wording, or edit text for one version only. Hidden content waits on the shelf.
+- **Design.** Choose from four professional themes, six accent colours, three spacing levels and text sizes from 85 to 115%. Use one or two columns, on A4 or US Letter. Sector presets set tone, look and section order in one click.
+- **Page fit.** A meter shows how full the page is, and "Fit to one page" tightens spacing and text size for you.
+- **One-click PDF** with real, selectable text that applicant tracking systems can read.
+- **Your data stays with you.** It autosaves in this browser (IndexedDB) with undo and redo, offers backup export and restore with reminders, and recovers from crashes.
 
-- Import an existing resume (PDF, DOCX, PPTX) into a structured master, parsed entirely in the browser.
-- Master + variants: edit once in the master, and every variant updates unless you override it.
-- Page canvas: drag, reorder and toggle sections, items and bullets, in one or two columns.
-- Curated professional themes and sector presets, plus a one-page fit meter.
-- One-click PDF export with real, selectable text.
-- Local-first: data stays in your browser (IndexedDB), with workspace backup and restore.
+## Using ResumeForge
+
+1. **Import** your resume, or explore the sample first.
+2. **Edit content** to fix and complete the master. Add tone-specific wordings for the bullets that matter.
+3. **New version** for each target (e.g. "Finance – Goldman"). It starts from the sector preset for its tone.
+4. **Arrange version**: drag, hide and reword on the page until it fits on one page.
+5. **Download PDF.**
+6. **Export backup** now and then. Your data lives only in this browser, and clearing site data removes it.
+
+## Privacy
+
+There is no server. Your resume files are parsed and your PDFs are built on your device, and nothing is uploaded. Data is stored in your browser's IndexedDB; the backup file is the only copy outside it.
 
 ## Getting started
 
@@ -48,7 +60,8 @@ src/
   domain/     Framework-free core: types, resolveVariant, variant operations, schema and migrations
   store/      Workspace store (zustand): undo/redo, hydration, autosave
   features/   Feature modules, each with an index.ts public API:
-              import (extractors + structurer + review UI), master-editor, canvas (drag and drop + shelf), versions, preview, backup
+              import (extractors + structurer + review UI), master-editor, canvas (drag and drop + shelf),
+              versions, design (themes, presets, page fit), page (shared page renderer), preview, pdf, backup
   shared/     Framework-free utilities, config and storage adapters (IndexedDB)
   styles/     Global styles and design tokens
 scripts/      Repository tooling (policy checks)
