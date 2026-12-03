@@ -76,17 +76,33 @@
 }
 
 /* Per-bullet tools sit after the text, visible on hover/focus. */
+/*
+ * Per-bullet tools float just above the bullet's right edge, visible on hover/focus. They take no
+ * space in the text flow, so the editable page wraps lines exactly like the preview and the PDF,
+ * and the fit meter measures the same in both modes.
+ */
+.canvas-bullet {
+  position: relative;
+}
+
 .canvas-bullet__tools {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  z-index: 3;
   display: inline-flex;
   gap: 2px;
-  margin-left: 6px;
-  vertical-align: middle;
+  padding: 1px;
+  background: #fff;
+  border-radius: 5px;
   opacity: 0;
+  pointer-events: none;
 }
 
 .canvas-bullet:hover .canvas-bullet__tools,
 .canvas-bullet:focus-within .canvas-bullet__tools {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .canvas-badge {
