@@ -52,7 +52,7 @@ jobs:
           --to ${{ github.event.pull_request.head.sha }}
           --verbose
       - name: PR has at least 2 commits
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
         run: |
           count=$(git rev-list --count ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }})
           echo "PR commits: $count"
