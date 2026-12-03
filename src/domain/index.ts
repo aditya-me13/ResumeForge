@@ -22,3 +22,4 @@ export {
   type WorkspaceError,
   type WorkspaceErrorCode,
 } from './workspace'
+export { moveInArray, moveSection, renameVariant, setSectionIncluded } from './variantEdits'
