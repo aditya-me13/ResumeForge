@@ -3,6 +3,15 @@
 All notable changes to this project are documented here.
 Versions follow `vA.B.C`: A = major or breaking, B = feature, C = bug fix (see CONTRIBUTING.md).
 
+## [v1.0.0] - 2026-12-04
+
+First stable release (MVP): import, master and versions, on-page arranging, design and presets, page fit, one-click PDF, and local data safety, as described in the README.
+
+### Added
+
+- README user guide, feature overview and privacy notes.
+- Stability policy (CONTRIBUTING): data saved by any v1 release keeps loading in later releases; breaking changes to stored data require a migration and a major version.
+
 ## [v0.9.0] - 2026-12-04
 
 ### Added

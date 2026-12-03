@@ -1,7 +1,7 @@
 {
   "name": "resumeforge",
   "private": true,
-  "version": "0.9.0",
+  "version": "1.0.0",
   "description": "Drag-and-drop resume tailoring tool: one master resume, many sector-specific variants.",
   "type": "module",
   "engines": {
