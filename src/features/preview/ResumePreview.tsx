@@ -1,37 +1,22 @@
-import type { ResolvedItem, ResolvedResume, ResolvedSection } from '../../domain'
-import '../../styles/resume-page.css'
+import type { FitReport, ResolvedItem, ResolvedResume, ResolvedSection } from '../../domain'
+import { ResumePage } from '../page'
 
 interface ResumePreviewProps {
   resume: ResolvedResume
+  onFit?: (report: FitReport) => void
 }
 
 /** Read-only, print-like rendering of a resolved resume on a page. */
-export function ResumePreview({ resume }: ResumePreviewProps) {
-  const { profile } = resume
-  const contact = [profile.email, profile.phone, profile.location].filter(Boolean)
-
+export function ResumePreview({ resume, onFit }: ResumePreviewProps) {
   return (
-    <article className="resume-page" aria-label={`${resume.variantName} resume preview`}>
-      <header className="resume-page__header">
-        <h2 className="resume-page__name">{profile.name || 'Your name'}</h2>
-        {profile.headline && <p className="resume-page__headline">{profile.headline}</p>}
-        {(contact.length > 0 || profile.links.length > 0) && (
-          <p className="resume-page__contact">
-            {contact.map((c) => (
-              <span key={c}>{c}</span>
-            ))}
-            {profile.links.map((link) => (
-              <a key={link.id} href={link.url}>
-                {link.label}
-              </a>
-            ))}
-          </p>
-        )}
-      </header>
-      {resume.sections.map((section) => (
-        <PreviewSection key={section.id} section={section} />
-      ))}
-    </article>
+    <ResumePage
+      resume={resume}
+      label={`${resume.variantName} resume preview`}
+      onFit={onFit}
+      renderColumn={(sections) =>
+        sections.map((section) => <PreviewSection key={section.id} section={section} />)
+      }
+    />
   )
 }
 
