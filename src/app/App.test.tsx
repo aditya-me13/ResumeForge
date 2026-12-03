@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { createMemoryAdapter } from '../shared/storage'
 import { renderWithStore } from '../test/renderWithStore'
@@ -91,6 +91,36 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
     expect(screen.getByRole('heading', { name: 'Alex Morgan' })).toBeInTheDocument()
+  })
+
+  it('creates, renames, retones, duplicates and deletes versions', async () => {
+    await renderWithStore(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'New version' }))
+    const form = screen.getByRole('form', { name: 'New version' })
+    fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'Quant' } })
+    fireEvent.change(within(form).getByLabelText('Tone'), { target: { value: 'tech' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Create' }))
+    expect(screen.getByRole('button', { name: 'Quant' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText(/^Analyst-engineer with 4 years/)).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Quant Desk' } })
+    expect(screen.getByRole('button', { name: 'Quant Desk' })).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Tone'), { target: { value: 'finance' } })
+    expect(screen.getByText(/financial modelling, valuation/)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Duplicate' }))
+    expect(screen.getByRole('button', { name: 'Quant Desk (copy)' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(screen.queryByRole('button', { name: 'Quant Desk (copy)' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Quant Desk' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   })
 
   it('shows the recovery screen for unreadable saved data', async () => {

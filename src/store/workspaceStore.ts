@@ -31,7 +31,13 @@ export interface WorkspaceState {
 
   hydrate: () => Promise<void>
   setActiveVariant: (id: Id) => void
-  updateVariant: (id: Id, update: (variant: ResumeVariant) => ResumeVariant) => void
+  updateVariant: (
+    id: Id,
+    update: (variant: ResumeVariant) => ResumeVariant,
+    coalesceKey?: string,
+  ) => void
+  /** Any undoable change to the whole workspace (e.g. adding or removing versions). */
+  updateWorkspace: (update: (workspace: Workspace) => Workspace) => void
   /**
    * Edits the master and reconciles every version: new content is included in the active
    * version (shelved in the others), deleted content disappears, wordings follow each tone.
@@ -126,7 +132,7 @@ export function createWorkspaceStore({
         set({ workspace: { ...workspace, activeVariantId: id } })
       },
 
-      updateVariant: (id, update) => {
+      updateVariant: (id, update, coalesceKey) => {
         const { workspace } = get()
         let changed = false
         const variants = workspace.variants.map((v) => {
@@ -136,8 +142,10 @@ export function createWorkspaceStore({
           changed = true
           return { ...next, updatedAt: now().toISOString() }
         })
-        if (changed) commit({ ...workspace, variants })
+        if (changed) commit({ ...workspace, variants }, coalesceKey)
       },
+
+      updateWorkspace: (update) => commit(update(get().workspace)),
 
       updateMaster: (update, coalesceKey) => {
         const { workspace } = get()

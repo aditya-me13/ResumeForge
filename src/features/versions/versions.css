@@ -1,0 +1,70 @@
+.panel-title {
+  margin: 0 0 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.versions {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.versions__fields {
+  display: grid;
+  grid-template-columns: 1fr 8rem;
+  gap: 0.5rem;
+}
+
+.versions__field {
+  display: grid;
+  gap: 0.2rem;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.versions__field input,
+.versions__field select {
+  padding: 0.35rem 0.5rem;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.875rem;
+  border: 1px solid #cfd5dc;
+  border-radius: 5px;
+}
+
+.versions__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.versions__new {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: #f6f8fa;
+  border: 1px solid #e3e6ea;
+  border-radius: 6px;
+}
+
+.versions__source {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.8125rem;
+  border: 0;
+}
+
+.versions__source legend {
+  margin-bottom: 0.25rem;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.button--danger:hover:not(:disabled) {
+  color: #a4161a;
+  border-color: #f0b4b6;
+}
